@@ -40,7 +40,7 @@ async function callGemini(request: LLMRequest, apiKey: string): Promise<LLMRespo
   const userPrompt = buildUserPrompt(request);
 
   const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+    `https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -122,6 +122,7 @@ RÈGLES IMPORTANTES :
 - Narration à la ${request.context.rules.narration_style.person}e personne
 - Maximum ${request.context.rules.narration_style.max_paragraphs} paragraphes
 - Le jeu doit converger vers une fin en ~${request.context.rules.game_constraints.max_turns_recommended} tours
+- À LA FIN DE CHAQUE TOUR, INCLUE AU MOINS UNE RÉACTION D'UN PNJ, UN ÉVÉNEMENT OU UNE CONSÉQUENCE QUI POUSSE LE JOUEUR À AGIR ; NE JAMAIS TERMINER UNIQUEMENT PAR UNE ACTION DU JOUEUR NI UTILISER LA PHRASE DIRECTE « QUE FAITES-VOUS ? »
 - Ne jamais outrepasser l'action du joueur
 - Respecter l'inventaire et les NPCs existants
 - ${request.context.system_policies.deny_out_of_game_requests ? 'Refuser les demandes hors-jeu avec out_of_game_violation: true' : ''}

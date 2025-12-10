@@ -125,6 +125,7 @@ export function buildLLMRequest(
         game_constraints: {
           max_turns_recommended: 10,
           must_converge_to_ending: true,
+          must_end_with_reaction: true,
           allowed_objective_change: true,
         },
         player_agency: {

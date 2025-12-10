@@ -5,9 +5,10 @@ import './Timeline.css';
 interface TimelineProps {
   turns: Turn[];
   currentTurnIndex: number;
+  onSelectTurn: (turn: Turn) => void;
 }
 
-export const Timeline: React.FC<TimelineProps> = ({ turns, currentTurnIndex }) => {
+export const Timeline: React.FC<TimelineProps> = ({ turns, currentTurnIndex, onSelectTurn }) => {
   const [previewTurn, setPreviewTurn] = useState<Turn | null>(null);
 
   const getTurnIcon = (turn: Turn): string => {
@@ -41,6 +42,9 @@ export const Timeline: React.FC<TimelineProps> = ({ turns, currentTurnIndex }) =
             className={getTurnClass(turn)}
             onMouseEnter={() => setPreviewTurn(turn)}
             onMouseLeave={() => setPreviewTurn(null)}
+            onClick={() => onSelectTurn(turn)}
+            role="button"
+            tabIndex={0}
           >
             <div className="turn-header">
               <span className="turn-icon">{getTurnIcon(turn)}</span>
@@ -66,6 +70,9 @@ export const Timeline: React.FC<TimelineProps> = ({ turns, currentTurnIndex }) =
           )}
           <div className="preview-narration">
             {previewTurn.ai_output.narration}
+          </div>
+          <div className="preview-hint">
+            (Cliquez pour voir la version complète)
           </div>
         </div>
       )}

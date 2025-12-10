@@ -11,6 +11,7 @@ export interface NarrationStyle {
 export interface GameConstraints {
   max_turns_recommended: number;
   must_converge_to_ending: boolean;
+  must_end_with_reaction: boolean;
   allowed_objective_change: boolean;
 }
 
