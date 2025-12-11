@@ -5,8 +5,7 @@
 import type { 
   ProgressStage, 
   EndingType, 
-  NPCImportance, 
-  LocationImportance 
+  NPCImportance
 } from './gameState';
 
 export interface NarrationStyle {
