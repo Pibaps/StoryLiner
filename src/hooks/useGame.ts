@@ -5,8 +5,7 @@ import { createNewSaveFile } from '../utils/gameInitializer';
 import { applyGameStateUpdates } from '../utils/gameStateUpdater';
 import { buildLLMRequest } from '../utils/llmRequestBuilder';
 import { saveToLocalStorage, loadFromLocalStorage } from '../utils/saveManager';
-import { callLLMAPI } from '../services/apiService';
-import { isDeadEnd } from '../utils/deadEndDetector';  
+import { callLLMAPI } from '../services/apiService';  
 
 export function useGame() {
   const [saveFile, setSaveFile] = useState<SaveFile | null>(null);
@@ -91,38 +90,8 @@ export function useGame() {
           newGameState.core.status = 'finished';
         }
 
-        // NOTE: extension client conservée en v0.4 comme fallback, mais cible v0.5 = extension uniquement côté worker.
-        // If the LLM produced a dead-end narration, attempt a single extension request
-        const npcNames = Object.values(saveFile.game_state_current.npcs).map(n => n.name);
-        if (isDeadEnd(llmResponse.narration, playerInput, npcNames) && newGameState.core.status !== 'finished') {
-          try {
-            const extensionInstruction = `${playerInput} — Extension: ajoute la réaction d'un PNJ ou un événement concret en conséquence, sans poser directement de question au joueur; termine par un élément qui incite le joueur à agir (ex: une information nouvelle, un choix implicite).`;
-            const extensionRequest = buildLLMRequest(newGameState, extensionInstruction, powerupUsed as any);
-            const extensionResponse: LLMResponse = await callLLMAPI(extensionRequest);
-
-            if (extensionResponse && extensionResponse.narration) {
-              llmResponse.narration = llmResponse.narration.trim() + '\n\n' + extensionResponse.narration.trim();
-
-              if (extensionResponse.game_state_updates) {
-                const mergedState = applyGameStateUpdates(newGameState, extensionResponse.game_state_updates);
-                Object.assign(newGameState, mergedState);
-              }
-
-              // Merge flags from extension
-              llmResponse.flags.is_game_over = llmResponse.flags.is_game_over || extensionResponse.flags.is_game_over;
-              llmResponse.flags.is_climax = llmResponse.flags.is_climax || extensionResponse.flags.is_climax;
-              if (extensionResponse.flags.ending_type) {
-                llmResponse.flags.ending_type = extensionResponse.flags.ending_type;
-              }
-
-              if (extensionResponse.flags.is_game_over || extensionResponse.game_state_updates?.story?.ending) {
-                newGameState.core.status = 'finished';
-              }
-            }
-          } catch (extErr) {
-            console.warn('Extension request failed:', extErr);
-          }
-        }
+        // NOTE v0.4.1: Extension logic moved entirely to worker.js for single LLM call per turn
+        // Dead-end detection and extension are now handled server-side only
 
         // Create new turn
         const newTurn: Turn = {

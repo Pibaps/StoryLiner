@@ -3,11 +3,12 @@
 
 /**
  * Liste des modèles Gemini disponibles (par ordre de préférence)
- * Profil par défaut pour StoryLiner v0.4 : modèles stables et performants
+ * Profil par défaut pour StoryLiner v0.4.1 : un seul modèle stable pour réduire les tentatives
+ * 
+ * NOTE: gemini-1.5-flash a été supprimé (retourne systématiquement 404)
  */
 const GEMINI_MODELS = [
-  'gemini-2.5-flash',          // Meilleur rapport qualité/performance
-  'gemini-1.5-flash',          // Ancien mais stable
+  'gemini-2.5-flash',          // Seul modèle Gemini actif
 ];
 
 /**
@@ -44,6 +45,7 @@ async function callGemini(request, apiKey, modelName = 'gemini-2.5-flash') {
         generationConfig: {
           temperature: 0.8,
           maxOutputTokens: 2048,
+          responseMimeType: 'application/json',  // Force JSON response
         },
       }),
     }
@@ -104,47 +106,35 @@ async function callMistral(request, apiKey, modelName = 'mistral-small-latest') 
 }
 
 /**
- * Essaie tous les modèles Gemini avec fallback
+ * Essaie le seul modèle Gemini (pas de boucle - un seul modèle maintenant)
  */
 async function tryGeminiWithFallback(request, apiKey) {
-  let lastError;
-  
-  for (const model of GEMINI_MODELS) {
-    try {
-      console.log(`Tentative avec Gemini: ${model}`);
-      const response = await callGemini(request, apiKey, model);
-      console.log(`Succès avec Gemini: ${model}`);
-      return response;
-    } catch (error) {
-      console.error(`Échec avec ${model}:`, error.message);
-      lastError = error;
-      // Continue avec le modèle suivant
-    }
+  const model = GEMINI_MODELS[0]; // Seul modèle disponible
+  try {
+    console.log(`Tentative avec Gemini: ${model}`);
+    const response = await callGemini(request, apiKey, model);
+    console.log(`Succès avec Gemini: ${model}`);
+    return { response, provider: 'gemini', model };
+  } catch (error) {
+    console.error(`Échec Gemini (${model}):`, error.message);
+    throw error;
   }
-  
-  throw new Error(`Tous les modèles Gemini ont échoué. Dernière erreur: ${lastError?.message}`);
 }
 
 /**
- * Essaie tous les modèles Mistral avec fallback
+ * Essaie le seul modèle Mistral
  */
 async function tryMistralWithFallback(request, apiKey) {
-  let lastError;
-  
-  for (const model of MISTRAL_MODELS) {
-    try {
-      console.log(`Tentative avec Mistral: ${model}`);
-      const response = await callMistral(request, apiKey, model);
-      console.log(`Succès avec Mistral: ${model}`);
-      return response;
-    } catch (error) {
-      console.error(`Échec avec ${model}:`, error.message);
-      lastError = error;
-      // Continue avec le modèle suivant
-    }
+  const model = MISTRAL_MODELS[0]; // Seul modèle disponible
+  try {
+    console.log(`Tentative avec Mistral: ${model}`);
+    const response = await callMistral(request, apiKey, model);
+    console.log(`Succès avec Mistral: ${model}`);
+    return { response, provider: 'mistral', model };
+  } catch (error) {
+    console.error(`Échec Mistral (${model}):`, error.message);
+    throw error;
   }
-  
-  throw new Error(`Tous les modèles Mistral ont échoué. Dernière erreur: ${lastError?.message}`);
 }
 
 /**
@@ -220,6 +210,12 @@ Réponds avec un JSON valide selon le format LLMResponse.`;
 
 /**
  * Parse and clean LLM response
+ * 
+ * Strategy:
+ * 1. Try to extract JSON from code blocks
+ * 2. Remove backticks aggressively
+ * 3. Extract first { to last }
+ * 4. Parse and validate schema
  */
 function parseAndCleanLLMResponse(text) {
   // Try to extract JSON from markdown code blocks
@@ -231,24 +227,29 @@ function parseAndCleanLLMResponse(text) {
     jsonText = jsonCodeBlockMatch[1].trim();
   }
 
+  // Aggressively remove all backticks to clean up malformed responses
+  jsonText = jsonText.replace(/`/g, '');
+
   // Remove any leading/trailing non-JSON content
   const firstBrace = jsonText.indexOf('{');
   const lastBrace = jsonText.lastIndexOf('}');
   
-  if (firstBrace !== -1 && lastBrace !== -1) {
-    jsonText = jsonText.substring(firstBrace, lastBrace + 1);
+  if (firstBrace === -1 || lastBrace === -1) {
+    throw new Error('llm_invalid_json: No JSON object found in response');
   }
+  
+  jsonText = jsonText.substring(firstBrace, lastBrace + 1);
 
   let parsed;
   try {
     parsed = JSON.parse(jsonText);
   } catch (error) {
-    throw new Error(`Invalid JSON from LLM: ${error.message}`);
+    throw new Error(`llm_invalid_json: ${error.message}`);
   }
   
   // Validate and normalize schema
   if (typeof parsed.narration !== 'string') {
-    throw new Error('Missing or invalid "narration" field');
+    throw new Error('llm_invalid_json: Missing or invalid "narration" field');
   }
   
   // Ensure game_state_updates exists with all required sub-objects
@@ -300,40 +301,45 @@ export default {
     try {
       const llmRequest = await request.json();
       
-      const primaryProvider = env.PRIMARY_PROVIDER || 'gemini';
-      let response;
-      let allErrors = [];
+      const primaryProvider = env.PRIMARY_PROVIDER || 'mistral';  // Mistral par défaut en v0.4.1 pour stabilité
+      let result;
+      let usedProvider = null;
+      let usedModel = null;
 
-      // Try primary provider avec tous ses modèles
+      // Try primary provider
       try {
         if (primaryProvider === 'gemini' && env.GEMINI_API_KEY) {
-          response = await tryGeminiWithFallback(llmRequest, env.GEMINI_API_KEY);
+          result = await tryGeminiWithFallback(llmRequest, env.GEMINI_API_KEY);
         } else if (primaryProvider === 'mistral' && env.MISTRAL_API_KEY) {
-          response = await tryMistralWithFallback(llmRequest, env.MISTRAL_API_KEY);
+          result = await tryMistralWithFallback(llmRequest, env.MISTRAL_API_KEY);
         } else {
           throw new Error('No API key configured for primary provider');
         }
+        usedProvider = result.provider;
+        usedModel = result.model;
       } catch (primaryError) {
         console.error('Primary provider failed:', primaryError.message);
-        allErrors.push(`Primary (${primaryProvider}): ${primaryError.message}`);
         
-        // Try fallback provider avec tous ses modèles
+        // Try fallback provider
         try {
           if (primaryProvider === 'gemini' && env.MISTRAL_API_KEY) {
             console.log('Basculement vers Mistral...');
-            response = await tryMistralWithFallback(llmRequest, env.MISTRAL_API_KEY);
+            result = await tryMistralWithFallback(llmRequest, env.MISTRAL_API_KEY);
           } else if (primaryProvider === 'mistral' && env.GEMINI_API_KEY) {
             console.log('Basculement vers Gemini...');
-            response = await tryGeminiWithFallback(llmRequest, env.GEMINI_API_KEY);
+            result = await tryGeminiWithFallback(llmRequest, env.GEMINI_API_KEY);
           } else {
             throw primaryError;
           }
+          usedProvider = result.provider;
+          usedModel = result.model;
         } catch (fallbackError) {
           console.error('Fallback provider failed:', fallbackError.message);
-          allErrors.push(`Fallback: ${fallbackError.message}`);
-          throw new Error(`Tous les providers ont échoué:\n${allErrors.join('\n')}`);
+          throw new Error(`All providers failed. Primary: ${primaryError.message}, Fallback: ${fallbackError.message}`);
         }
       }
+
+      let response = result.response;
 
       // TODO v0.5: supprimer la logique d'extension côté client et ne garder que celle du worker.
       // If the response seems to end with a player action only (dead-end), ask for a short extension
@@ -396,14 +402,11 @@ export default {
 
           let extensionResponse;
           try {
-            if (primaryProvider === 'gemini' && env.GEMINI_API_KEY) {
-              extensionResponse = await tryGeminiWithFallback(extensionRequest, env.GEMINI_API_KEY);
-            } else if (primaryProvider === 'mistral' && env.MISTRAL_API_KEY) {
-              extensionResponse = await tryMistralWithFallback(extensionRequest, env.MISTRAL_API_KEY);
-            } else if (primaryProvider === 'gemini' && env.MISTRAL_API_KEY) {
-              extensionResponse = await tryMistralWithFallback(extensionRequest, env.MISTRAL_API_KEY);
-            } else if (primaryProvider === 'mistral' && env.GEMINI_API_KEY) {
-              extensionResponse = await tryGeminiWithFallback(extensionRequest, env.GEMINI_API_KEY);
+            // Reuse the same provider/model that worked for the main response
+            if (usedProvider === 'gemini' && env.GEMINI_API_KEY) {
+              extensionResponse = (await tryGeminiWithFallback(extensionRequest, env.GEMINI_API_KEY)).response;
+            } else if (usedProvider === 'mistral' && env.MISTRAL_API_KEY) {
+              extensionResponse = (await tryMistralWithFallback(extensionRequest, env.MISTRAL_API_KEY)).response;
             }
           } catch (extErr) {
             console.warn('Extension LLM call failed:', extErr.message || extErr);
