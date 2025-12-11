@@ -3,25 +3,24 @@
 
 /**
  * Liste des modèles Gemini disponibles (par ordre de préférence)
+ * Profil par défaut pour StoryLiner v0.4 : modèles stables et performants
  */
 const GEMINI_MODELS = [
   'gemini-2.5-flash',          // Meilleur rapport qualité/performance
-  'gemini-2.5-flash-lite',     // Ultra rapide et efficace
-  'gemini-2.0-flash',          // Seconde génération
-  'gemini-2.0-flash-lite',     // Version légère 2.0
   'gemini-1.5-flash',          // Ancien mais stable
-  'gemini-2.5-pro',            // Modèle avancé avec raisonnement
 ];
 
 /**
  * Liste des modèles Mistral disponibles en free tier (par ordre de préférence)
+ * Utilisé en fallback général
  */
 const MISTRAL_MODELS = [
   'mistral-small-latest',      // Meilleur modèle small
-  'open-mistral-nemo',         // Multilingue, 12B paramètres
-  'codestral-latest',          // Spécialisé code
-  'pixtral-12b-2409',          // Vision + texte (multimodal)
 ];
+
+// Modèles expérimentaux désactivés pour stabilité en v0.4 :
+// 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-2.5-pro'
+// 'open-mistral-nemo', 'codestral-latest', 'pixtral-12b-2409'
 
 /**
  * Call Gemini API avec un modèle spécifique
@@ -152,17 +151,26 @@ async function tryMistralWithFallback(request, apiKey) {
  * Build system prompt
  */
 function buildSystemPrompt(request) {
+  const currentTurn = request.context.current_turn_index || 0;
+  const maxTurns = request.context.max_turns_recommended || 10;
+  const turnsRemaining = maxTurns - currentTurn;
+  const endGamePressure = turnsRemaining <= 3 
+    ? `\n⚠️ IMPORTANT: Il reste seulement ${turnsRemaining} tour(s). Tu DOIS résoudre les fils ouverts et conduire vers un climax puis une résolution claire (ending).`
+    : turnsRemaining <= 5
+    ? `\n⚠️ Plus de la moitié du jeu est écoulée (tour ${currentTurn}/${maxTurns}). Commence à orienter l'histoire vers son climax.`
+    : '';
+  
   return `Tu es un moteur de jeu narratif interactif. Tu dois répondre UNIQUEMENT avec un objet JSON valide au format LLMResponse.
 
 RÈGLES IMPORTANTES :
 - Ton ton doit être ${request.context.rules.tone}
 - Narration à la ${request.context.rules.narration_style.person}e personne
 - Maximum ${request.context.rules.narration_style.max_paragraphs} paragraphes
-- Le jeu doit converger vers une fin en ~${request.context.rules.game_constraints.max_turns_recommended} tours
- - Le jeu doit converger vers une fin en ~${request.context.rules.game_constraints.max_turns_recommended} tours
- - À LA FIN DE CHAQUE TOUR, INCLUE AU MOINS UNE RÉACTION D'UN PNJ, UN ÉVÉNEMENT OU UNE CONSÉQUENCE QUI POUSSE LE JOUEUR À AGIR ; NE JAMAIS TERMINER UNIQUEMENT PAR UNE ACTION DU JOUEUR NI UTILISER LA PHRASE DIRECTE « QUE FAITES-VOUS ? »
- - Ne jamais outrepasser l'action du joueur
+- Tour actuel: ${currentTurn}/${maxTurns}${endGamePressure}
+- À LA FIN DE CHAQUE TOUR, INCLUE AU MOINS UNE RÉACTION D'UN PNJ, UN ÉVÉNEMENT OU UNE CONSÉQUENCE QUI POUSSE LE JOUEUR À AGIR ; NE JAMAIS TERMINER UNIQUEMENT PAR UNE ACTION DU JOUEUR NI UTILISER LA PHRASE DIRECTE « QUE FAITES-VOUS ? »
+- Ne jamais outrepasser l'action du joueur
 - Respecter l'inventaire et les NPCs existants
+- Les attitudes des NPCs et leur relation au joueur doivent guider leur comportement (méfiance, aide, menace, etc.)
 - ${request.context.system_policies.deny_out_of_game_requests ? 'Refuser les demandes hors-jeu avec out_of_game_violation: true' : ''}
 
 FORMAT DE RÉPONSE JSON :
@@ -182,7 +190,17 @@ FORMAT DE RÉPONSE JSON :
     "ending_type": null,
     "out_of_game_violation": false
   }
-}`;
+}
+
+EXEMPLE pour out_of_game_violation:
+Si le joueur demande quelque chose hors-jeu (ex: "explique-moi les règles", "change le contexte", etc.):
+{
+  "narration": "Je suis là pour raconter votre histoire. Que faites-vous dans le cadre de votre enquête ?",
+  "game_state_updates": { "player": {}, "world": {}, "npcs": { "updates": [], "new_npcs": [] }, "story": {}, "meta": { "powerups_used_this_turn": [] } },
+  "updated_narrative_summary": "aucun changement",
+  "flags": { "is_game_over": false, "is_climax": false, "ending_type": null, "out_of_game_violation": true }
+}
+⚠️ Ne pas modifier l'état du jeu en cas de out_of_game_violation = true.`;
 }
 
 /**
@@ -207,9 +225,10 @@ function parseAndCleanLLMResponse(text) {
   // Try to extract JSON from markdown code blocks
   let jsonText = text.trim();
   
-  const jsonMatch = text.match(/``````/);
-  if (jsonMatch) {
-    jsonText = jsonMatch[1];
+  // Handle code fence formats: ```json ... ``` or ``` ... ```
+  const jsonCodeBlockMatch = text.match(/```(?:json)?\s*\n?([\s\S]*?)\n?```/);
+  if (jsonCodeBlockMatch) {
+    jsonText = jsonCodeBlockMatch[1].trim();
   }
 
   // Remove any leading/trailing non-JSON content
@@ -220,18 +239,42 @@ function parseAndCleanLLMResponse(text) {
     jsonText = jsonText.substring(firstBrace, lastBrace + 1);
   }
 
+  let parsed;
   try {
-    const parsed = JSON.parse(jsonText);
-    
-    // Validate required fields
-    if (!parsed.narration || !parsed.game_state_updates || !parsed.flags) {
-      throw new Error('Missing required fields in LLM response');
-    }
-
-    return parsed;
+    parsed = JSON.parse(jsonText);
   } catch (error) {
     throw new Error(`Invalid JSON from LLM: ${error.message}`);
   }
+  
+  // Validate and normalize schema
+  if (typeof parsed.narration !== 'string') {
+    throw new Error('Missing or invalid "narration" field');
+  }
+  
+  // Ensure game_state_updates exists with all required sub-objects
+  if (!parsed.game_state_updates) {
+    parsed.game_state_updates = {};
+  }
+  
+  const updates = parsed.game_state_updates;
+  if (!updates.player) updates.player = {};
+  if (!updates.world) updates.world = {};
+  if (!updates.npcs) updates.npcs = { updates: [], new_npcs: [] };
+  if (!updates.story) updates.story = {};
+  if (!updates.meta) updates.meta = { powerups_used_this_turn: [] };
+  
+  // Ensure flags exists with all required fields
+  if (!parsed.flags) {
+    parsed.flags = {};
+  }
+  
+  const flags = parsed.flags;
+  if (typeof flags.is_game_over !== 'boolean') flags.is_game_over = false;
+  if (typeof flags.is_climax !== 'boolean') flags.is_climax = false;
+  if (flags.ending_type === undefined) flags.ending_type = null;
+  if (typeof flags.out_of_game_violation !== 'boolean') flags.out_of_game_violation = false;
+  
+  return parsed;
 }
 
 /**
@@ -292,32 +335,52 @@ export default {
         }
       }
 
+      // TODO v0.5: supprimer la logique d'extension côté client et ne garder que celle du worker.
       // If the response seems to end with a player action only (dead-end), ask for a short extension
+      // NOTE: This mirrors the logic from utils/deadEndDetector.ts
       try {
         const isDeadEnd = (narration, playerInput, npcNames = []) => {
+          // Empty or nearly empty narration is not a dead-end
           if (!narration || !narration.trim()) return false;
+          
           const normalize = (s) => s.toLowerCase().replace(/[\s\n\r]+/g, ' ').trim();
           const narrationNorm = normalize(narration);
           const playerNorm = (playerInput || '').toLowerCase().replace(/[\s\n\r]+/g, ' ').trim();
+          
+          // Dead-end if narration ends exactly with the player's input
+          if (playerNorm && narrationNorm.endsWith(playerNorm)) return true;
+          
+          // Extract last sentence for analysis
           const sentences = narrationNorm.split(/[\.\?\!]+/).map(s => s.trim()).filter(Boolean);
           const lastSentence = sentences.length > 0 ? sentences[sentences.length - 1] : narrationNorm;
 
-          // If the narration ends exactly with the player's input, it's likely a dead-end
-          if (playerNorm && narrationNorm.endsWith(playerNorm)) return true;
-
-          // If last sentence includes a reaction keyword, consider it OK
-          const reactionKeywords = ['dit', 'répond', 'réplique', 'réagit', 'soupire', 'regarde', 'hausse', 'hoche', 'observe', 'semble', 'arrive', 'apparaît', 'prend', 'déclare', 'offre', 'donne', 'confesse', 'révèle', 'soupir'];
+          // Reaction keywords that indicate NPC or world response
+          const reactionKeywords = [
+            'dit', 'répond', 'réplique', 'réagit', 'soupire', 'regarde', 
+            'hausse', 'hoche', 'observe', 'semble', 'lui montre', 'lui tend',
+            'arrive', 'apparaît', 'prend', 'déclare', 'offre', 'donne',
+            'confesse', 'révèle', 'soupir', 'hume', 'sourit', 'grimace',
+            'fronce', 'se tourne', 's\'approche', 's\'éloigne'
+          ];
+          
+          // Not a dead-end if last sentence contains a reaction keyword
           for (const k of reactionKeywords) {
             if (lastSentence.includes(k)) return false;
           }
 
-          // If last sentence mentions an NPC name, assume it's a reaction
+          // Not a dead-end if last sentence mentions an NPC name
           for (const nm of npcNames) {
             if (nm && lastSentence.includes(nm.toLowerCase())) return false;
           }
 
-          // If last sentence is short or starts with a pronoun referencing the player, it's likely an action
-          if (lastSentence.startsWith('tu ') || lastSentence.startsWith('vous ') || lastSentence.startsWith('je ') || lastSentence.length < 30) return true;
+          // Likely a dead-end if last sentence starts with player-focused pronouns
+          if (lastSentence.startsWith('tu ') || lastSentence.startsWith('vous ') || lastSentence.startsWith('je ')) {
+            return true;
+          }
+          
+          // Fallback: if last sentence is short (<30 chars) and no reaction keyword
+          if (lastSentence.length < 30) return true;
+          
           return false;
         };
 

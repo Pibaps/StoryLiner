@@ -2,6 +2,13 @@
 // LLM REQUEST MODEL
 // ============================================================================
 
+import type { 
+  ProgressStage, 
+  EndingType, 
+  NPCImportance, 
+  LocationImportance 
+} from './gameState';
+
 export interface NarrationStyle {
   person: '2nd';
   verbosity: 'low' | 'medium' | 'high';
@@ -29,6 +36,7 @@ export interface NPCLogic {
   respect_npc_attitude: boolean;
   use_reputation_profile: boolean;
   no_random_personality_resets: boolean;
+  behavior_guided_by_relationships: boolean;
 }
 
 export interface Rules {
@@ -54,6 +62,8 @@ export interface Context {
   theme: string;
   system_policies: SystemPolicies;
   allow_objective_change: boolean;
+  current_turn_index: number;
+  max_turns_recommended: number;
 }
 
 export interface PlayerShort {
@@ -73,14 +83,14 @@ export interface NPCShort {
   npc_id: string;
   name: string;
   role: string;
-  importance: string;
+  importance: NPCImportance;
   attitude: string;
   relationship_to_player: string;
 }
 
 export interface StoryShort {
   main_objective: string;
-  progress_stage: string;
+  progress_stage: ProgressStage;
   open_threads: string[];
   resolved_threads: string[];
 }
@@ -158,7 +168,7 @@ export interface NPCNew {
   npc_id: string;
   name: string;
   role: string;
-  importance: string;
+  importance: NPCImportance;
   attitude: string;
   relationship_to_player: string;
   alive: boolean;
@@ -173,7 +183,7 @@ export interface NPCsUpdates {
 
 export interface StoryUpdates {
   main_objective: string | null;
-  progress_stage: string | null;
+  progress_stage: ProgressStage | null;
   open_threads_add: string[];
   open_threads_resolve: string[];
   ending: string | null;
@@ -194,13 +204,15 @@ export interface GameStateUpdates {
 export interface LLMResponseFlags {
   is_game_over: boolean;
   is_climax: boolean;
-  ending_type: string | null;
+  ending_type: EndingType | null;
   out_of_game_violation: boolean;
 }
 
 export interface LLMResponse {
   narration: string;
   game_state_updates: GameStateUpdates;
+  // NOTE: updated_narrative_summary is for debugging/analysis only.
+  // The canonical narrative summary is always rebuilt from GameState.
   updated_narrative_summary: string;
   flags: LLMResponseFlags;
 }

@@ -12,11 +12,17 @@ import type {
  * Build a deterministic summary from the game state
  */
 export function buildStateSummary(gameState: GameState): StateSummary {
-  // Player summary
+  // Player summary with enhanced reputation description
+  const reputationStyle = gameState.player.reputation_profile.style;
+  const currentReputationSentence =
+    reputationStyle && reputationStyle.trim().length > 0
+      ? `Le joueur est généralement perçu comme ${reputationStyle}.`
+      : "La réputation du joueur est encore floue ou neutre.";
+  
   const playerShort: PlayerShort = {
     role: gameState.player.role,
     key_traits: gameState.player.traits,
-    current_reputation: gameState.player.reputation_profile.style,
+    current_reputation: currentReputationSentence,
     inventory_important_items: gameState.player.inventory
       .filter(item => item.important)
       .map(item => item.label),
@@ -116,7 +122,7 @@ export function buildLLMRequest(
     },
     context: {
       rules: {
-        tone: 'cinématographique, immersif, pas de méta.',
+        tone: 'cinématographique, immersif, pas de méta. Les attitudes (attitude) et relations (relationship_to_player) des PNJ doivent influencer explicitement la façon dont ils parlent, font confiance, aident, menacent ou ignorent le joueur.',
         narration_style: {
           person: '2nd',
           verbosity: 'medium',
@@ -140,6 +146,7 @@ export function buildLLMRequest(
           respect_npc_attitude: true,
           use_reputation_profile: true,
           no_random_personality_resets: true,
+          behavior_guided_by_relationships: true,
         },
       },
       theme: gameState.core.theme,
@@ -154,6 +161,8 @@ export function buildLLMRequest(
           'Réponds uniquement avec un objet JSON valide au format LLMResponse.',
       },
       allow_objective_change: true,
+      current_turn_index: gameState.core.turn_index,
+      max_turns_recommended: 10,
     },
     state_summary: stateSummary,
     narrative_summary: narrativeSummary,

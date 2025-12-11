@@ -1,10 +1,23 @@
 import type { GameState, Turn, SaveFile } from '../types/gameState';
+import type { StoryConfig } from '../types/storyConfig';
 
 /**
  * Initialize a new game with default POC scenario
+ * 
+ * @param config - Optional StoryConfig to initialize custom scenarios (v0.5+)
+ * 
+ * TODO v0.5: The default scenario will be externalized as a StoryConfig JSON.
+ * Modders will be able to provide their own StoryConfig to create custom stories.
  */
-export function initializeNewGame(): GameState {
+export function initializeNewGame(config?: StoryConfig): GameState {
   const runId = `run_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+  
+  // If config is provided, use it to initialize the game (v0.5+)
+  // For now (v0.4), we always use the hardcoded generic_test scenario
+  if (config) {
+    // TODO v0.5: Implement config-based initialization
+    console.warn('StoryConfig provided but not yet implemented. Using default scenario.');
+  }
   
   return {
     core: {
@@ -146,7 +159,7 @@ export function createNewSaveFile(): SaveFile {
       created_at: new Date().toISOString(),
       last_played_at: new Date().toISOString(),
       seed: Math.floor(Math.random() * 1000000),
-      engine_version: '0.3.0',
+      engine_version: '0.4.0',
     },
     game_state_current: gameState,
     timeline: [initialTurn],

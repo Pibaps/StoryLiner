@@ -6,6 +6,7 @@ import { applyGameStateUpdates } from '../utils/gameStateUpdater';
 import { buildLLMRequest } from '../utils/llmRequestBuilder';
 import { saveToLocalStorage, loadFromLocalStorage } from '../utils/saveManager';
 import { callLLMAPI } from '../services/apiService';
+import { isDeadEnd } from '../utils/deadEndDetector';  
 
 export function useGame() {
   const [saveFile, setSaveFile] = useState<SaveFile | null>(null);
@@ -54,50 +55,27 @@ export function useGame() {
         // Call API
         let llmResponse: LLMResponse = await callLLMAPI(llmRequest);
 
-        // Heuristic to detect a "dead-end" narration (player action described but no reaction)
-        const isDeadEnd = (narration: string, playerInputText: string) => {
-          if (!narration || narration.trim().length === 0) return false;
-          const normalize = (s: string) => s.toLowerCase().replace(/[\s\n\r]+/g, ' ').trim();
-          const narrationNorm = normalize(narration);
-          const playerNorm = normalize(playerInputText);
-
-          // If the narration explicitly repeats the player's input at the end, it's a dead-end
-          if (playerNorm && narrationNorm.endsWith(playerNorm)) return true;
-
-          // Extract last sentence
-          const sentences = narration.split(/[\.\?\!]+/).map(s => s.trim()).filter(Boolean);
-          const lastSentence = sentences.length > 0 ? normalize(sentences[sentences.length - 1]) : narrationNorm;
-
-          // If the last sentence refers explicitly to an NPC reaction or environmental event, it's OK
-          const reactionKeywords = ['dit', 'répond', 'réplique', 'réagit', 'soupire', 'regarde', 'hausse', 'hoche', 'observe', 'semble', 'semble', 'lui montre', 'lui tend', 'arrive', 'apparaît', 'réplique', 'prend', 'déclare'];
-          for (const k of reactionKeywords) {
-            if (lastSentence.includes(k)) return false;
-          }
-
-          // If last sentence explicitly contains an NPC name, consider it OK
-          const npcNames = Object.values(saveFile?.game_state_current?.npcs || {}).map(n => n.name?.toLowerCase()).filter(Boolean);
-          for (const nm of npcNames) {
-            if (lastSentence.includes(nm)) return false;
-          }
-
-          // If last sentence starts with a pronoun (tu/vous/je) or contains the player's normalized content, it's likely the player's action
-          if (lastSentence.startsWith('tu ') || lastSentence.startsWith('vous ') || lastSentence.startsWith('je ') || lastSentence.includes(playerNorm)) {
-            return true;
-          }
-
-          // Fallback: if last sentence is short (<20 chars) and doesn't include reaction keyword -> dead-end
-          if (lastSentence.length < 30) return true;
-
-          return false;
-        };
-
-        // NOTE: Dead-end handling moved below after applying base updates
-
         // Check for out-of-game violation
         if (llmResponse.flags.out_of_game_violation) {
           setOutOfGameMessage(
             "Ce jeu est centré sur l'histoire. Merci de continuer dans le cadre de la fiction."
           );
+          
+          // Log out-of-game violation for debugging
+          const timestamp = new Date().toISOString();
+          const errorLog = `[${timestamp}] out_of_game_violation on turn ${saveFile.game_state_current.core.turn_index}: player_input='${playerInput}'`;
+          
+          const newSaveFile: SaveFile = {
+            ...saveFile,
+            debug: {
+              ...saveFile.debug,
+              error_logs: [...saveFile.debug.error_logs, errorLog],
+            },
+          };
+          
+          setSaveFile(newSaveFile);
+          saveToLocalStorage(newSaveFile);
+          
           setLoading(false);
           return;
         }
@@ -113,8 +91,10 @@ export function useGame() {
           newGameState.core.status = 'finished';
         }
 
+        // NOTE: extension client conservée en v0.4 comme fallback, mais cible v0.5 = extension uniquement côté worker.
         // If the LLM produced a dead-end narration, attempt a single extension request
-        if (isDeadEnd(llmResponse.narration, playerInput) && newGameState.core.status !== 'finished') {
+        const npcNames = Object.values(saveFile.game_state_current.npcs).map(n => n.name);
+        if (isDeadEnd(llmResponse.narration, playerInput, npcNames) && newGameState.core.status !== 'finished') {
           try {
             const extensionInstruction = `${playerInput} — Extension: ajoute la réaction d'un PNJ ou un événement concret en conséquence, sans poser directement de question au joueur; termine par un élément qui incite le joueur à agir (ex: une information nouvelle, un choix implicite).`;
             const extensionRequest = buildLLMRequest(newGameState, extensionInstruction, powerupUsed as any);
