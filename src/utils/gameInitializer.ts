@@ -159,7 +159,7 @@ export function createNewSaveFile(): SaveFile {
       created_at: new Date().toISOString(),
       last_played_at: new Date().toISOString(),
       seed: Math.floor(Math.random() * 1000000),
-      engine_version: '0.4.0',
+      engine_version: '0.4.2',
     },
     game_state_current: gameState,
     timeline: [initialTurn],

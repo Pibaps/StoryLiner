@@ -76,12 +76,15 @@ export const PlayerInput: React.FC<PlayerInputProps> = ({
           onChange={(e) => setInput(e.target.value)}
           placeholder="Que faites-vous ?"
           className="input-field"
+          data-testid="player-input"
           disabled={disabled}
           maxLength={500}
         />
         <button
           type="submit"
           className="submit-button"
+          data-testid="player-submit"
+          aria-label={disabled ? 'En attente' : 'Envoyer'}
           disabled={!input.trim() || disabled}
         >
           {disabled ? '⏳' : '→'}

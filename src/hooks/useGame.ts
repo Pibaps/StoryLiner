@@ -51,8 +51,9 @@ export function useGame() {
           powerupUsed
         );
 
-        // Call API
-        let llmResponse: LLMResponse = await callLLMAPI(llmRequest);
+        // Call API (returns both raw and validated response)
+        const { raw: llmRawResponse, response: llmResponse }: { raw: unknown; response: LLMResponse } =
+          await callLLMAPI(llmRequest);
 
         // Check for out-of-game violation
         if (llmResponse.flags.out_of_game_violation) {
@@ -124,7 +125,7 @@ export function useGame() {
           debug: {
             ...saveFile.debug,
             last_llm_request: llmRequest,
-            last_llm_raw_response: llmResponse,
+            last_llm_raw_response: llmRawResponse,
             last_llm_clean_response: llmResponse,
           },
         };

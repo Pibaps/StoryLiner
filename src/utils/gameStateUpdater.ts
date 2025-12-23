@@ -15,6 +15,10 @@ export function applyGameStateUpdates(
     // Add inventory items
     if (updates.player.inventory_add?.length > 0) {
       updates.player.inventory_add.forEach(item => {
+        // Avoid duplicate IDs (LLM can occasionally reuse an existing id)
+        if (newState.player.inventory.some(existing => existing.id === item.id)) {
+          return;
+        }
         newState.player.inventory.push({
           ...item,
           obtained_at_turn: newState.core.turn_index,
@@ -76,7 +80,10 @@ export function applyGameStateUpdates(
   if (updates.world) {
     // Change location
     if (updates.world.location_change_to) {
-      newState.world.current_location_id = updates.world.location_change_to;
+      const nextLocation = updates.world.location_change_to;
+      if (newState.world.locations[nextLocation]) {
+        newState.world.current_location_id = nextLocation;
+      }
     }
 
     // Mark locations as visited

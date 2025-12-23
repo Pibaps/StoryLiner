@@ -163,14 +163,40 @@ RÈGLES IMPORTANTES :
 - Les attitudes des NPCs et leur relation au joueur doivent guider leur comportement (méfiance, aide, menace, etc.)
 - ${request.context.system_policies.deny_out_of_game_requests ? 'Refuser les demandes hors-jeu avec out_of_game_violation: true' : ''}
 
-FORMAT DE RÉPONSE JSON :
+FORMAT DE RÉPONSE JSON (exemple complet) :
 {
   "narration": "texte narratif immersif",
   "game_state_updates": {
-    "player": { "inventory_add": [], "inventory_remove_ids": [], "traits_add": [], "traits_remove": [], "flags_set_true": [], "flags_set_false": [], "reputation_profile_updates": {} },
-    "world": { "location_change_to": null, "locations_visited_set_true": [], "global_flags_set_true": [], "global_flags_set_false": [] },
-    "npcs": { "updates": [], "new_npcs": [] },
-    "story": { "main_objective": null, "progress_stage": null, "open_threads_add": [], "open_threads_resolve": [], "ending": null },
+    "player": { 
+      "inventory_add": [{ "id": "item_key", "label": "Clé mystérieuse", "tags": ["key"], "important": true }], 
+      "inventory_remove_ids": [], 
+      "traits_add": [], 
+      "traits_remove": [], 
+      "flags_set_true": [], 
+      "flags_set_false": [], 
+      "reputation_profile_updates": { "style": null, "perceived_by_npcs": {} } 
+    },
+    "world": { 
+      "location_change_to": null, 
+      "locations_visited_set_true": [], 
+      "global_flags_set_true": [], 
+      "global_flags_set_false": [] 
+    },
+    "npcs": { 
+      "updates": [
+        { "npc_id": "inspecteur_durand", "attitude": "coopératif", "relationship_to_player": "allié", "alive": true, "present_location_id": "bureau", "tags_add": [], "tags_remove": [] }
+      ], 
+      "new_npcs": [
+        { "npc_id": "suspect_x", "name": "Suspect X", "role": "Suspect principal", "importance": "main", "attitude": "défensif", "relationship_to_player": "méfiant", "alive": true, "present_location_id": null, "tags": [] }
+      ] 
+    },
+    "story": { 
+      "main_objective": null, 
+      "progress_stage": "middle", 
+      "open_threads_add": ["Trouver le coupable"], 
+      "open_threads_resolve": [], 
+      "ending": null 
+    },
     "meta": { "powerups_used_this_turn": [] }
   },
   "updated_narrative_summary": "résumé court de l'état actuel",

@@ -35,6 +35,8 @@
   line-height: 1.8;
   font-size: 1.05rem;
   color: var(--text-primary);
+  margin-bottom: 3rem;
+  min-height: 2rem;
 }
 
 .narration-paragraph {
@@ -51,11 +53,14 @@
   right: 1rem;
   padding: 0.5rem 1rem;
   background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
   border-radius: 0.375rem;
   color: var(--text-secondary);
   font-size: 0.85rem;
-  opacity: 0.7;
+  opacity: 0.8;
   transition: all var(--transition-fast);
+  cursor: pointer;
+  z-index: 10;
 }
 
 .skip-button:hover {
