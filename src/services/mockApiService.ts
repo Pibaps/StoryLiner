@@ -23,6 +23,7 @@ const mockResponses = [
 L'inspecteur Durand vous observe de loin, intrigué par votre intérêt pour cette affaire. Les badauds qui s'attardaient commencent à se disperser. Vous sentez que le temps presse – il n'y a que quelques heures avant que les pistes ne refroidissent.
 
 Marie Laurent apparaît alors au coin de la rue, son expression anxieuse s'intensifie en vous voyant. Elle semble prête à parler.`,
+      turn_summary: "Investigation",
       game_state_updates: {
         player: {
           inventory_add: [],
@@ -89,8 +90,7 @@ Marie Laurent apparaît alors au coin de la rue, son expression anxieuse s'inten
 
 Elle vous donne les détails : vers minuit, elle rentrait chez elle quand elle a remarqué une lumière dans le bâtiment. Elle était terrifiée mais trop curieuse pour ne pas regarder.
 
-"Et puis j'ai entendu un bruit assourdissant. J'ai eu peur et je suis partie."`,
-      game_state_updates: {
+"Et puis j'ai entendu un bruit assourdissant. J'ai eu peur et je suis partie."`,      turn_summary: "Témoignage",      game_state_updates: {
         player: {
           inventory_add: [
             {
@@ -161,6 +161,7 @@ Elle vous donne les détails : vers minuit, elle rentrait chez elle quand elle a
 Les portes en métal sont entrouvertes, rouillées aux bords. À l'intérieur, l'air est lourd et imprégné d'humidité. Des caisses empilées depuis des années occupent les coins sombres.
 
 Tout d'un coup, vous apercevez quelque chose : des traces de pas récentes dans la poussière, convergeant vers le fond du bâtiment. Et près d'elles, un objet brillant... une clé USB.`,
+      turn_summary: "Découverte",
       game_state_updates: {
         player: {
           inventory_add: [
@@ -221,8 +222,7 @@ Soudain, l'inspecteur Durand apparaît à la porte de l'entrepôt, vous surprena
 
 Vous lui montrez la clé. Son expression change – il la reconnaît. "C'est la clé de quelqu'un de haut placé. Quelqu'un qui ne devrait pas être impliqué dans cette affaire. Je dois faire un rapport."
 
-L'inspecteur vous regarde intensément. "Êtes-vous prêt à révéler la vérité, même si c'est difficile ?"`,
-      game_state_updates: {
+L'inspecteur vous regarde intensément. "Êtes-vous prêt à révéler la vérité, même si c'est difficile ?"`,      turn_summary: "Révélation",      game_state_updates: {
         player: {
           inventory_add: [],
           inventory_remove_ids: [],
@@ -291,6 +291,7 @@ export function generateMockResponse(request: LLMRequest): LLMResponse {
   if (outOfGameKeywords.test(playerInput)) {
     return {
       narration: `Tu es un jeu narratif. Je dois rester concentré sur l'histoire. Merci de continuer à explorer ce mystère avec moi.`,
+      turn_summary: "Hors-jeu",
       game_state_updates: {
         player: { inventory_add: [], inventory_remove_ids: [], traits_add: [], traits_remove: [], flags_set_true: [], flags_set_false: [], reputation_profile_updates: { style: null, perceived_by_npcs: {} } },
         world: { location_change_to: null, locations_visited_set_true: [], global_flags_set_true: [], global_flags_set_false: [] },
@@ -322,6 +323,7 @@ export function generateMockResponse(request: LLMRequest): LLMResponse {
 Quelque chose dans l'air a changé. L'inspecteur Durand vous regarde avec plus d'intérêt maintenant. Marie Laurent semble avoir plus de courage pour parler.
 
 Qu'allez-vous faire ensuite ?`,
+    turn_summary: "Réflexion",
     game_state_updates: {
       player: { inventory_add: [], inventory_remove_ids: [], traits_add: [], traits_remove: [], flags_set_true: [], flags_set_false: [], reputation_profile_updates: { style: null, perceived_by_npcs: {} } },
       world: { location_change_to: null, locations_visited_set_true: [], global_flags_set_true: [], global_flags_set_false: [] },

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, forwardRef, useImperativeHandle } from 'react';
 import type { PowerupType } from '../types/gameState';
 import './PlayerInput.css';
 
@@ -12,11 +12,15 @@ interface PlayerInputProps {
   };
 }
 
-export const PlayerInput: React.FC<PlayerInputProps> = ({
+export interface PlayerInputRef {
+  clearInput: () => void;
+}
+
+export const PlayerInput = forwardRef<PlayerInputRef, PlayerInputProps>(({
   onSubmit,
   disabled,
   powerupsAvailable,
-}) => {
+}, ref) => {
   const [input, setInput] = useState('');
   const [selectedPowerup, setSelectedPowerup] = useState<PowerupType | null>(null);
 
@@ -24,10 +28,19 @@ export const PlayerInput: React.FC<PlayerInputProps> = ({
     e.preventDefault();
     if (input.trim() && !disabled) {
       onSubmit(input.trim(), selectedPowerup);
-      setInput('');
-      setSelectedPowerup(null);
+      // Don't clear input here - let parent handle success/failure
     }
   };
+
+  const clearInput = () => {
+    setInput('');
+    setSelectedPowerup(null);
+  };
+
+  // Expose clearInput via ref
+  useImperativeHandle(ref, () => ({
+    clearInput,
+  }));
 
   const togglePowerup = (powerup: PowerupType) => {
     if (powerup === 'other') return;
@@ -102,4 +115,6 @@ export const PlayerInput: React.FC<PlayerInputProps> = ({
       )}
     </div>
   );
-};
+});
+
+export default PlayerInput;

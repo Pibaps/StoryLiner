@@ -148,6 +148,7 @@ const LLMResponseFlagsSchema = z
 export const LLMResponseSchema = z
   .object({
     narration: z.string().min(1),
+    turn_summary: z.string().min(1).max(100),
     game_state_updates: GameStateUpdatesSchema,
     updated_narrative_summary: z.string().default(''),
     flags: LLMResponseFlagsSchema,

@@ -104,6 +104,7 @@ export function useGame() {
           powerup_used: powerupUsed,
           ai_output: {
             narration: llmResponse.narration,
+            turn_summary: llmResponse.turn_summary,
             flags: {
               is_climax: llmResponse.flags.is_climax,
               is_ending: llmResponse.flags.is_game_over,
@@ -134,9 +135,22 @@ export function useGame() {
         saveToLocalStorage(newSaveFile);
       } catch (err) {
         console.error('Turn submission error:', err);
-        setError(
-          err instanceof Error ? err.message : 'Une erreur est survenue lors du traitement de votre action.'
-        );
+        const errorMessage = err instanceof Error ? err.message : 'Une erreur inconnue est survenue.';
+        
+        // Provide user-friendly error messages
+        let userFriendlyMessage = 'Problème de connexion à l\'IA. Réessayez dans quelques instants.';
+        
+        if (errorMessage.includes('fetch') || errorMessage.includes('network')) {
+          userFriendlyMessage = 'Problème de connexion réseau. Vérifiez votre connexion internet.';
+        } else if (errorMessage.includes('timeout')) {
+          userFriendlyMessage = 'L\'IA met trop de temps à répondre. Réessayez plus tard.';
+        } else if (errorMessage.includes('rate limit') || errorMessage.includes('quota')) {
+          userFriendlyMessage = 'Limite d\'utilisation atteinte. Réessayez dans quelques minutes.';
+        } else if (errorMessage.includes('validation') || errorMessage.includes('schema')) {
+          userFriendlyMessage = 'Réponse de l\'IA invalide. L\'équipe technique a été notifiée.';
+        }
+        
+        setError(userFriendlyMessage);
       } finally {
         setLoading(false);
       }

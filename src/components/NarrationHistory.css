@@ -1,0 +1,181 @@
+.narration-history {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  padding: 2rem 0;
+  /* Star Wars scroll effect */
+  perspective: 1000px;
+  scroll-behavior: smooth;
+}
+
+.narration-history-content {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  position: relative;
+}
+
+.history-turn {
+  margin-bottom: 3rem;
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
+  animation: fadeInUp 0.5s ease;
+}
+
+.history-turn.latest-turn {
+  opacity: 1;
+}
+
+.history-turn:hover {
+  opacity: 1;
+}
+
+/* Player message (right aligned) */
+.player-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-bottom: 1.5rem;
+  animation: slideInRight 0.4s ease;
+}
+
+.player-message .message-label {
+  font-size: 0.75rem;
+  color: var(--accent-primary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.player-message .message-content {
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+  max-width: 70%;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+  font-style: italic;
+}
+
+.powerup-badge {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+/* AI message (left aligned) */
+.ai-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  animation: slideInLeft 0.4s ease;
+}
+
+.ai-message .message-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.ai-message .message-content {
+  background: transparent;
+  color: var(--text-primary);
+  max-width: 85%;
+  line-height: 1.8;
+  font-size: 1.05rem;
+}
+
+.narration-paragraph {
+  margin-bottom: 1rem;
+}
+
+.narration-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+/* Fade effect at top */
+.narration-history::before {
+  content: '';
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100px;
+  background: linear-gradient(to bottom, var(--bg-primary) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Star Wars style subtle tilt */
+.narration-history-content {
+  transform: perspective(1000px) rotateX(2deg);
+  transform-origin: center bottom;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 0.7;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Scrollbar styling */
+.narration-history::-webkit-scrollbar {
+  width: 8px;
+}
+
+.narration-history::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.narration-history::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+
+.narration-history::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+@media (max-width: 768px) {
+  .narration-history-content {
+    padding: 0 1rem;
+  }
+
+  .player-message .message-content,
+  .ai-message .message-content {
+    max-width: 90%;
+  }
+}

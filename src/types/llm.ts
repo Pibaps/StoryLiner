@@ -209,6 +209,7 @@ export interface LLMResponseFlags {
 
 export interface LLMResponse {
   narration: string;
+  turn_summary: string;
   game_state_updates: GameStateUpdates;
   // NOTE: updated_narrative_summary is for debugging/analysis only.
   // The canonical narrative summary is always rebuilt from GameState.

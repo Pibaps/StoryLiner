@@ -166,6 +166,7 @@ RÈGLES IMPORTANTES :
 FORMAT DE RÉPONSE JSON (exemple complet) :
 {
   "narration": "texte narratif immersif",
+  "turn_summary": "résumé court (1-2 mots)",
   "game_state_updates": {
     "player": { 
       "inventory_add": [{ "id": "item_key", "label": "Clé mystérieuse", "tags": ["key"], "important": true }], 
@@ -208,10 +209,14 @@ FORMAT DE RÉPONSE JSON (exemple complet) :
   }
 }
 
+⚠️ IMPORTANT : Le champ "turn_summary" doit être un texte court (1-2 mots, max 100 caractères) qui résume l'action ou l'événement principal de ce tour.
+Exemples : "Interrogatoire", "Découverte", "Combat", "Fuite", "Révélation", "Piège", etc.
+
 EXEMPLE pour out_of_game_violation:
 Si le joueur demande quelque chose hors-jeu (ex: "explique-moi les règles", "change le contexte", etc.):
 {
   "narration": "Je suis là pour raconter votre histoire. Que faites-vous dans le cadre de votre enquête ?",
+  "turn_summary": "Hors-jeu",
   "game_state_updates": { "player": {}, "world": {}, "npcs": { "updates": [], "new_npcs": [] }, "story": {}, "meta": { "powerups_used_this_turn": [] } },
   "updated_narrative_summary": "aucun changement",
   "flags": { "is_game_over": false, "is_climax": false, "ending_type": null, "out_of_game_violation": true }
@@ -276,6 +281,12 @@ function parseAndCleanLLMResponse(text) {
   // Validate and normalize schema
   if (typeof parsed.narration !== 'string') {
     throw new Error('llm_invalid_json: Missing or invalid "narration" field');
+  }
+  
+  // Validate turn_summary (new field for v0.5.0)
+  if (typeof parsed.turn_summary !== 'string') {
+    // Fallback: generate a simple summary from narration
+    parsed.turn_summary = parsed.narration.substring(0, 50).trim() + '...';
   }
   
   // Ensure game_state_updates exists with all required sub-objects

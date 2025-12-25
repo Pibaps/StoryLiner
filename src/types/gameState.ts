@@ -118,6 +118,7 @@ export interface AIOutputFlags {
 
 export interface AIOutput {
   narration: string;
+  turn_summary: string;
   flags: AIOutputFlags;
 }
 

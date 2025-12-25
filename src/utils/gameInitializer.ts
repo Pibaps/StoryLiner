@@ -136,6 +136,7 @@ Des témoins parlent d'une silhouette suspecte aperçue près de l'ancien entrep
 Vous sentez que cette affaire cache quelque chose de plus profond. Votre instinct vous dit qu'il est temps d'agir.
 
 Que faites-vous ?`,
+      turn_summary: "Début de l'enquête",
       flags: {
         is_climax: false,
         is_ending: false,

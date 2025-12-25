@@ -1,16 +1,14 @@
-import React, { useState } from 'react';
+import React from 'react';
 import type { Turn } from '../types/gameState';
 import './Timeline.css';
 
 interface TimelineProps {
   turns: Turn[];
   currentTurnIndex: number;
-  onSelectTurn: (turn: Turn) => void;
+  onSelectTurn: (turnId: string) => void;
 }
 
 export const Timeline: React.FC<TimelineProps> = ({ turns, currentTurnIndex, onSelectTurn }) => {
-  const [previewTurn, setPreviewTurn] = useState<Turn | null>(null);
-
   const getTurnIcon = (turn: Turn): string => {
     if (turn.turn_type === 'ending') return '🏁';
     if (turn.turn_type === 'system') return '📖';
@@ -28,54 +26,23 @@ export const Timeline: React.FC<TimelineProps> = ({ turns, currentTurnIndex, onS
     return classes.join(' ');
   };
 
-  const truncateText = (text: string, maxLength: number = 60): string => {
-    if (text.length <= maxLength) return text;
-    return text.substring(0, maxLength) + '...';
-  };
-
   return (
     <div className="timeline">
       <div className="timeline-scroll">
         {turns.map((turn) => (
-          <div
+          <button
             key={turn.id}
             className={getTurnClass(turn)}
-            onMouseEnter={() => setPreviewTurn(turn)}
-            onMouseLeave={() => setPreviewTurn(null)}
-            onClick={() => onSelectTurn(turn)}
-            role="button"
-            tabIndex={0}
+            onClick={() => onSelectTurn(turn.id)}
+            title={`Voir le tour ${turn.index}`}
           >
-            <div className="turn-header">
-              <span className="turn-icon">{getTurnIcon(turn)}</span>
-              <span className="turn-number">Tour {turn.index}</span>
-            </div>
-            <div className="turn-preview">
-              {truncateText(turn.ai_output.narration)}
-            </div>
-          </div>
+            <span className="turn-icon">{getTurnIcon(turn)}</span>
+            <span className="turn-summary">
+              {turn.index === 0 ? 'Début' : turn.ai_output.turn_summary}
+            </span>
+          </button>
         ))}
       </div>
-
-      {previewTurn && (
-        <div className="timeline-preview-popup">
-          <div className="preview-header">
-            <span className="preview-icon">{getTurnIcon(previewTurn)}</span>
-            <span className="preview-title">Tour {previewTurn.index}</span>
-          </div>
-          {previewTurn.player_input && (
-            <div className="preview-player-input">
-              <strong>Votre action :</strong> {previewTurn.player_input}
-            </div>
-          )}
-          <div className="preview-narration">
-            {previewTurn.ai_output.narration}
-          </div>
-          <div className="preview-hint">
-            (Cliquez pour voir la version complète)
-          </div>
-        </div>
-      )}
     </div>
   );
 };

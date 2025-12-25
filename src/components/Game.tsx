@@ -1,17 +1,46 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useGame } from '../hooks/useGame';
-import { NarrationDisplay } from './NarrationDisplay';
-import { PlayerInput } from './PlayerInput';
+import { ParticleBackground } from './ParticleBackground';
+import { NarrationHistory } from './NarrationHistory';
+import { PlayerInput, PlayerInputRef } from './PlayerInput';
 import { Timeline } from './Timeline';
-import { TurnModal } from './TurnModal';
 import { GameOver } from './GameOver';
 import { exportSaveFile } from '../utils/saveManager';
-import type { PowerupType, Turn } from '../types/gameState';
+import type { PowerupType } from '../types/gameState';
 import './Game.css';
 
 export const Game: React.FC = () => {
   const { saveFile, loading, error, outOfGameMessage, startNewGame, submitTurn } = useGame();
-  const [selectedTurn, setSelectedTurn] = useState<Turn | null>(null);
+  const [scrollToTurnId, setScrollToTurnId] = useState<string | null>(null);
+  const playerInputRef = useRef<PlayerInputRef>(null);
+  const [wasLoading, setWasLoading] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    // Load theme from localStorage or default to dark
+    const saved = localStorage.getItem('storyliner-theme');
+    return saved ? saved === 'dark' : true;
+  });
+
+  // Apply theme to document
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
+    localStorage.setItem('storyliner-theme', isDarkMode ? 'dark' : 'light');
+  }, [isDarkMode]);
+
+  const toggleTheme = () => {
+    setIsDarkMode(!isDarkMode);
+  };
+
+  // Track when loading starts
+  useEffect(() => {
+    setWasLoading(loading);
+  }, [loading]);
+
+  // Clear input only on successful submission
+  useEffect(() => {
+    if (wasLoading && !loading && !error && playerInputRef.current) {
+      playerInputRef.current.clearInput();
+    }
+  }, [wasLoading, loading, error]);
 
   if (!saveFile) {
     return (
@@ -33,9 +62,16 @@ export const Game: React.FC = () => {
     exportSaveFile(saveFile);
   };
 
+  const handleTimelineClick = (turnId: string) => {
+    setScrollToTurnId(turnId);
+    // Reset after scrolling
+    setTimeout(() => setScrollToTurnId(null), 1000);
+  };
+
   if (isGameOver) {
     return (
       <div className="game-container">
+        <ParticleBackground isDarkMode={isDarkMode} />
         <GameOver
           gameState={saveFile.game_state_current}
           onNewGame={startNewGame}
@@ -47,69 +83,66 @@ export const Game: React.FC = () => {
 
   return (
     <div className="game-container">
-      <header className="game-header">
-        <h1 className="game-title">StoryLiner</h1>
-        <div className="game-info">
-          <span className="turn-counter">Tour {saveFile.game_state_current.core.turn_index}</span>
-          <button className="menu-button" onClick={startNewGame} title="Nouvelle partie">
-            🔄
-          </button>
-          <button className="menu-button" onClick={handleExport} title="Exporter">
-            💾
-          </button>
-        </div>
-      </header>
+      <ParticleBackground isDarkMode={isDarkMode} />
+
+      {/* Floating action buttons */}
+      <div className="floating-buttons">
+        <button className="floating-button" onClick={toggleTheme} title={isDarkMode ? 'Mode clair' : 'Mode sombre'}>
+          {isDarkMode ? '☀️' : '🌙'}
+        </button>
+        <button className="floating-button" onClick={startNewGame} title="Nouvelle partie">
+          🔄
+        </button>
+        <button className="floating-button" onClick={handleExport} title="Exporter">
+          💾
+        </button>
+      </div>
 
       <main className="game-main">
-        <div className="narration-section">
-          {error && (
-            <div className="error-message">
-              ⚠️ {error}
-            </div>
-          )}
-          
-          {outOfGameMessage && (
-            <div className="out-of-game-message">
-              ℹ️ {outOfGameMessage}
-            </div>
-          )}
+        {/* Narration history with scrollable view */}
+        <NarrationHistory
+          turns={saveFile.timeline}
+          currentTurnId={currentTurn.id}
+          scrollToTurnId={scrollToTurnId}
+        />
 
-          {loading && (
-            <div className="loading-indicator">
-              <div className="loading-spinner small"></div>
-              <span>L'IA réfléchit...</span>
-            </div>
-          )}
+        {/* Error/Loading Messages */}
+        {error && (
+          <div className="error-message">
+            ⚠️ {error}
+          </div>
+        )}
+        
+        {outOfGameMessage && (
+          <div className="out-of-game-message">
+            ℹ️ {outOfGameMessage}
+          </div>
+        )}
 
-          <NarrationDisplay
-            text={currentTurn.ai_output.narration}
-            isLatest={true}
-            playerInput={currentTurn.player_input}
-            turnIndex={currentTurn.index}
-          />
-        </div>
+        {loading && (
+          <div className="loading-indicator">
+            <div className="loading-spinner small"></div>
+            <span>L'IA réfléchit...</span>
+          </div>
+        )}
 
+        {/* Player input */}
         <div className="input-section">
           <PlayerInput
+            ref={playerInputRef}
             onSubmit={handleSubmit}
             disabled={loading || isGameOver}
             powerupsAvailable={saveFile.game_state_current.meta.powerups_available}
           />
         </div>
-      </main>
 
-      <footer className="game-footer">
+        {/* Timeline at bottom */}
         <Timeline
           turns={saveFile.timeline}
           currentTurnIndex={saveFile.game_state_current.core.turn_index}
-          onSelectTurn={setSelectedTurn}
+          onSelectTurn={handleTimelineClick}
         />
-      </footer>
-
-      <TurnModal
-        turn={selectedTurn}
-        onClose={() => setSelectedTurn(null)}
-      />
+      </main>
     </div>
   );
 };
