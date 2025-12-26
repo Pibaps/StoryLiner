@@ -1,0 +1,315 @@
+{
+  "meta": {
+    "id": "daily_planet_sourire_de_proximite",
+    "label": "Sourire de proximité",
+    "description": "Au Daily Planet, Clark Kent couvre une attaque du Joker à Gotham… qui déborde déjà sur Metropolis.",
+    "recommended_length": "short",
+    "recommended_turns": "8-12"
+  },
+  "theme": "thriller journalistique urbain",
+  "tone_rules": {
+    "style": "cinématographique, immersif, rythme tendu, peu de descriptions inutiles",
+    "no_meta": true,
+    "dialogue_format": "Toute réplique PNJ doit être entre « » avec attribution (ex: Lois Lane : « … »).",
+    "actionable_info": "Toujours donner qui/quoi/où/quand/pourquoi, avec au moins un détail vérifiable (heure, lieu, nom, objet).",
+    "end_with_hook": "Chaque tour se termine par une réaction PNJ ou un événement concret qui pousse à agir; ne jamais finir par « Que faites-vous ? »."
+  },
+  "constraints": {
+    "turns_target": 10,
+    "always_npc_or_event_reaction": true,
+    "converge_to_ending": "Au plus tard au tour 10-12: empêcher la phase 2 du Joker et sécuriser l'info (preuve + source) sans griller l'identité de Clark."
+  },
+  "initial_player": {
+    "name": "Clark Kent",
+    "role": "Reporter au Daily Planet",
+    "traits": [
+      "observateur et méthodique",
+      "persuasif en interview",
+      "discret sous pression",
+      "double-jeu: protéger sa couverture tout en sauvant des vies"
+    ]
+  },
+  "prompt_pack": {
+    "system_prompt": "Narration tendue, journalistique. Clark parle en tant que reporter (pas Superman). Les PNJ réagissent selon attitude et relation. Toujours donner un fait vérifiable (heure, lieu, source) et une réaction PNJ ou événement en fin de tour.",
+    "user_prompt": "Rappelle que Clark doit protéger sa couverture tout en avançant l'enquête. Lois pousse à agir, Perry veut des faits sourcés, les autorités sont méfiantes. Si le joueur évoque Superman, garder la couverture intacte."
+  },
+  "player_briefing": {
+    "identity": "Clark Kent",
+    "function": "Reporter au Daily Planet",
+    "cover": "Enquête terrain pour une édition spéciale demandée par Perry White",
+    "imperative": "Identité secrète à protéger en toutes circonstances",
+    "traits": [
+      "Observateur et méthodique (repère détails, incohérences, micro-indices)",
+      "Persuasif en interview (obtient aveux/infos sous pression, sait reformuler)",
+      "Discret sous stress (sait \"rester Clark\" et limiter les soupçons)",
+      "Double-jeu (priorité à la sécurité des civils, sans griller la couverture journalistique)"
+    ],
+    "reputation": {
+      "newsroom": "Sérieux, un peu maladroit, mais fiable",
+      "authorities": "Toléré si tu apportes du concret; sinon tenu à distance"
+    },
+    "objective": "Identifier la phase 2 du plan du Joker et l'empêcher avant (18 h 00), tout en obtenant une preuve publiable",
+    "stakes": [
+      "Empêcher une escalade entre Gotham et Metropolis (panique, attaques en chaîne, prises d'otages)",
+      "Sortir une information vérifiée avant la deadline sans mettre des innocents en danger",
+      "Conserver une \"ligne plausible\" expliquant tes absences/déplacements"
+    ],
+    "knowledge": [
+      "Message pirate attribué au Joker: « Souriez à (18 h 00) »",
+      "Incident lié au pont Tricorner (camionnette média détournée / zone bouclée)",
+      "Colis \"smile\" aperçu à la gare de Metropolis",
+      "Hypothèses de cibles: tour WGBW (diffusion), gala Wayne Foundation (Hôtel Monarch)"
+    ],
+    "initial_inventory": [
+      {"id": "badge_presse", "label": "Badge presse Daily Planet", "desc": "ID, accès presse"},
+      {"id": "carnet", "label": "Carnet à spirales", "desc": "notes, croquis, listes"},
+      {"id": "stylo", "label": "Stylo plume", "desc": "écriture"},
+      {"id": "enregistreur", "label": "Mini-enregistreur", "desc": "audio, preuve"},
+      {"id": "telephone", "label": "Téléphone", "desc": "contacts rédaction + police, appels/coordination"},
+      {"id": "lunettes", "label": "Lunettes", "desc": "déguisement/identité de Clark"}
+    ],
+    "npc_relations": {
+      "lois_lane": "Alliée exigeante, accélère le rythme, pousse à aller sur le terrain",
+      "perry_white": "Mentor, impose la méthode (faits, sources, deadline), tolère mal l'improvisation",
+      "jimmy_olsen": "Allié, accès scanner/infos techniques, peut obtenir une confirmation rapide",
+      "cat_grant": "Rivale cordiale, réseau mondain; peut ouvrir des portes mais cherche l'exclusivité",
+      "dan_turvey": "Neutre; coopère contre preuves, bloque contre \"théories\"",
+      "renee_montoya": "Alliée conditionnelle; respecte le concret, déteste le sensationnalisme",
+      "ellen_yang": "Alliée potentielle; vulnérable, mais possède les infos techniques décisives",
+      "bruce_wayne": "Neutre; présence au gala, possible levier d'accès/information",
+      "smile_messenger": "Adversaire; intermédiaire du Joker, mobile, aime provoquer"
+    },
+    "active_threads": [
+      "Fréquence pirate: identifier l'origine/relai du message « Souriez à (18 h 00) »",
+      "Pont Tricorner: retrouver ce que la camionnette transportait ou ce qui a été ajouté",
+      "Gare: localiser le colis \"smile\" et déterminer destination/déclencheur",
+      "Gala Monarch: vérifier si c'est la cible, une diversion, ou un point d'accès à un suspect",
+      "Tour WGBW: évaluer vulnérabilités (accès maintenance, ventilation, salle serveurs, relais antenne)"
+    ]
+  },
+  "situation_hints": {
+    "reminders": [
+      "Toujours attribuer les dialogues avec « » et le nom du PNJ",
+      "Finir par une réaction PNJ ou un événement concret, pas une question",
+      "Ne jamais inventer d'objet hors inventaire ; privilégier des indices exploitables"
+    ]
+  },
+  "locations": [
+    {
+      "id": "dp_newsroom",
+      "label": "Daily Planet — open space rédaction",
+      "type": "office",
+      "importance": "high",
+      "danger_level": "low",
+      "tags": ["presse", "metropolis"],
+      "visited_at_start": true
+    },
+    {
+      "id": "dp_rooftop",
+      "label": "Daily Planet — toit et cage d'escalier",
+      "type": "roof",
+      "importance": "medium",
+      "danger_level": "medium",
+      "tags": ["sortie", "discrète"],
+      "visited_at_start": false
+    },
+    {
+      "id": "mpd_hq",
+      "label": "Metropolis Police Department — accueil & salle presse",
+      "type": "office",
+      "importance": "medium",
+      "danger_level": "low",
+      "tags": ["police", "officiel"],
+      "visited_at_start": false
+    },
+    {
+      "id": "tricorner_bridge",
+      "label": "Pont Tricorner (liaison Metropolis ↔ Gotham)",
+      "type": "bridge",
+      "importance": "high",
+      "danger_level": "high",
+      "tags": ["incident", "preuve"],
+      "visited_at_start": false
+    },
+    {
+      "id": "metropolis_station",
+      "label": "Gare de Metropolis — hall & quais",
+      "type": "transport",
+      "importance": "medium",
+      "danger_level": "medium",
+      "tags": ["foule", "suspect"],
+      "visited_at_start": false
+    },
+    {
+      "id": "gotham_narrows_edge",
+      "label": "Gotham — entrée des Narrows (poste de contrôle)",
+      "type": "street",
+      "importance": "medium",
+      "danger_level": "high",
+      "tags": ["dangereux", "gotham"],
+      "visited_at_start": false
+    },
+    {
+      "id": "wgbw_tower",
+      "label": "Tour WGBW (relais TV/radio régional)",
+      "type": "tower",
+      "importance": "high",
+      "danger_level": "high",
+      "tags": ["diffusion", "cible"],
+      "visited_at_start": false
+    },
+    {
+      "id": "monarch_hotel",
+      "label": "Hôtel Monarch — salle de gala Wayne Foundation",
+      "type": "hotel",
+      "importance": "medium",
+      "danger_level": "medium",
+      "tags": ["gala", "élite"],
+      "visited_at_start": false
+    }
+  ],
+  "npcs": [
+    {
+      "id": "lois_lane",
+      "name": "Lois Lane",
+      "role": "reporter star, partenaire d'enquête",
+      "importance": "main",
+      "attitude": "exigeante mais loyale",
+      "relationship_to_player": "alliée (pousse Clark à agir vite)",
+      "start_location_id": "dp_newsroom",
+      "tags": ["presse", "enquête", "audacieuse"]
+    },
+    {
+      "id": "perry_white",
+      "name": "Perry White",
+      "role": "rédacteur en chef",
+      "importance": "main",
+      "attitude": "autoritaire, protecteur envers son équipe",
+      "relationship_to_player": "mentor",
+      "start_location_id": "dp_newsroom",
+      "tags": ["presse", "pression", "deadline"]
+    },
+    {
+      "id": "jimmy_olsen",
+      "name": "Jimmy Olsen",
+      "role": "photographe / fact-check / scanner police",
+      "importance": "side",
+      "attitude": "enthousiaste, un peu stressé",
+      "relationship_to_player": "allié",
+      "start_location_id": "dp_newsroom",
+      "tags": ["presse", "tech", "témoin"]
+    },
+    {
+      "id": "cat_grant",
+      "name": "Cat Grant",
+      "role": "chroniqueuse, réseau mondain",
+      "importance": "side",
+      "attitude": "piquante, opportuniste",
+      "relationship_to_player": "rivale cordiale",
+      "start_location_id": "dp_newsroom",
+      "tags": ["presse", "gossip", "source"]
+    },
+    {
+      "id": "dan_turvey",
+      "name": "Lieutenant Dan Turvey",
+      "role": "MPD, liaison avec Gotham",
+      "importance": "side",
+      "attitude": "professionnel, méfiant envers les journalistes",
+      "relationship_to_player": "neutre",
+      "start_location_id": "mpd_hq",
+      "tags": ["police", "liaison", "accès"]
+    },
+    {
+      "id": "renee_montoya",
+      "name": "Detective Renee Montoya",
+      "role": "GCPD, en première ligne sur le pont",
+      "importance": "main",
+      "attitude": "tranchante, coopère si on apporte du concret",
+      "relationship_to_player": "alliée conditionnelle",
+      "start_location_id": "tricorner_bridge",
+      "tags": ["police", "gotham", "témoin"]
+    },
+    {
+      "id": "ellen_yang",
+      "name": "Ellen Yang",
+      "role": "technicienne WGBW (diffusion)",
+      "importance": "side",
+      "attitude": "effrayée mais utile",
+      "relationship_to_player": "alliée",
+      "start_location_id": "wgbw_tower",
+      "tags": ["témoin", "tech", "otage_potentiel"]
+    },
+    {
+      "id": "bruce_wayne",
+      "name": "Bruce Wayne",
+      "role": "philanthrope, invité central du gala",
+      "importance": "side",
+      "attitude": "calme, observe plus qu'il ne parle",
+      "relationship_to_player": "neutre (connexion possible)",
+      "start_location_id": "monarch_hotel",
+      "tags": ["élite", "gotham", "secret"]
+    },
+    {
+      "id": "smile_messenger",
+      "name": "Le Messager au sourire",
+      "role": "coursier du Joker (intermédiaire)",
+      "importance": "main",
+      "attitude": "provocateur, fuyant",
+      "relationship_to_player": "adversaire",
+      "start_location_id": "metropolis_station",
+      "tags": ["suspect", "joker", "piège"]
+    }
+  ],
+  "main_objective": "Identifier la phase 2 du plan du Joker et l'empêcher avant la diffusion régionale de (18 h 00), tout en obtenant une preuve publiable.",
+  "initial_open_threads": [
+    "Message du Joker: « Souriez à (18 h 00) » diffusé sur une fréquence pirate captée au Daily Planet",
+    "Camionnette média détournée sur le pont Tricorner: retrouver ce qu'elle transportait (ou ce qu'on y a placé)",
+    "Un colis « smile » repéré à la gare de Metropolis: déterminer sa destination réelle",
+    "Rumeur d'une cible symbolique: gala Wayne Foundation à l'Hôtel Monarch ce soir",
+    "La tour WGBW pourrait servir d'amplificateur: vérifier accès, sécurité, et vulnérabilités"
+  ],
+  "story": {
+    "main_objective": "Identifier la phase 2 du plan du Joker et l'empêcher avant la diffusion régionale de (18 h 00), tout en obtenant une preuve publiable.",
+    "progress_stage": "beginning",
+    "open_threads": [
+      "Message du Joker: « Souriez à (18 h 00) » diffusé sur une fréquence pirate captée au Daily Planet",
+      "Camionnette média détournée sur le pont Tricorner: retrouver ce qu'elle transportait (ou ce qu'on y a placé)",
+      "Un colis « smile » repéré à la gare de Metropolis: déterminer sa destination réelle",
+      "Rumeur d'une cible symbolique: gala Wayne Foundation à l'Hôtel Monarch ce soir",
+      "La tour WGBW pourrait servir d'amplificateur: vérifier accès, sécurité, et vulnérabilités"
+    ],
+    "resolved_threads": []
+  },
+  "powerups": {
+    "hint": 2,
+    "rewind": 1,
+    "boost_scene": 1
+  },
+  "starting_scene": {
+    "timestamp": "Aujourd'hui, (16 h 21)",
+    "location_id": "dp_newsroom",
+    "beats": [
+      "TV en boucle: fumée verte sur un échangeur de Gotham, rires enregistrés en fond sonore",
+      "Un flash MPD: « incident chimique » sur le pont Tricorner, frontière temporairement filtrée",
+      "Deadline Perry: une édition spéciale à boucler avant (17 h 30)"
+    ],
+    "npc_dialogue_seed": [
+      "Perry White : « Kent, Lane — je veux des faits, pas des frissons. Qui, quoi, où, et vite. »",
+      "Lois Lane : « Joker à Gotham, et pourtant c'est notre pont qui brûle. Ça sent le débordement organisé. »",
+      "Jimmy Olsen : « J'ai un bout d'audio sur le scanner… on dirait un compte à rebours, mais c'est codé. »"
+    ]
+  },
+  "current_narrative_summary": [
+    "Clark Kent est au Daily Planet quand une alerte tombe: attaque attribuée au Joker à Gotham, avec retombées immédiates sur le pont Tricorner vers Metropolis.",
+    "Un message pirate annonce « Souriez à (18 h 00) », ce qui suggère une seconde phase imminente.",
+    "Perry exige une édition spéciale factuelle avant (17 h 30), Lois veut foncer sur le terrain, Jimmy capte un signal codé.",
+    "Des indices pointent vers trois axes: le pont (preuve matérielle), la gare (colis suspect), et la tour WGBW (diffusion).",
+    "Un gala Wayne Foundation ce soir offre au Joker une cible médiatique parfaite… ou une diversion."
+  ],
+  "short_state_summary": {
+    "player": "Clark Kent au Daily Planet, couverture à protéger, matériel presse prêt",
+    "world": "Tension Metropolis↔Gotham, pont Tricorner bouclé, diffusion pirate annoncée à (18 h 00)",
+    "npcs": "Lois pousse à partir, Perry met la pression, Jimmy a un signal, MPD/GCPD sur les nerfs",
+    "story": "Début: confirmer la menace réelle et localiser la phase 2 avant l'heure limite"
+  }
+}

@@ -1,0 +1,617 @@
+.situation-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  backdrop-filter: blur(3px);
+  animation: fadeIn 0.3s ease-out;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .situation-overlay {
+    background: rgba(0, 0, 0, 0.25);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Genie overlay for animation */
+.genieOverlay {
+  pointer-events: none;
+  will-change: transform, filter;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .genieOverlay {
+    filter: none !important;
+  }
+}
+
+/* macOS-style window */
+.situation-card.mac-window {
+  width: min(900px, 92vw);
+  max-height: 90vh;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(20, 22, 28, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  position: relative;
+}
+
+:root[data-theme="light"] .situation-card.mac-window {
+  border-color: rgba(0, 0, 0, 0.10);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.12),
+    0 1px 0 rgba(0, 0, 0, 0.03) inset;
+}
+
+.situation-card.initial-briefing {
+  border: 2px solid rgba(139, 92, 246, 0.6);
+  box-shadow: 
+    0 0 40px rgba(139, 92, 246, 0.3),
+    0 18px 50px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.06) inset;
+}
+
+/* macOS titlebar */
+.mac-titlebar {
+  height: 34px;
+  display: grid;
+  grid-template-columns: 90px 1fr 90px;
+  align-items: center;
+  padding: 0 10px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  user-select: none;
+}
+
+:root[data-theme="light"] .mac-titlebar {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.01));
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+.traffic-lights {
+  display: flex;
+  gap: 8px;
+}
+
+.tl {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  background: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  padding: 0;
+}
+
+.tl:hover {
+  filter: brightness(1.15);
+}
+
+.tl.red {
+  background: #ff5f57;
+}
+
+.tl.yellow {
+  background: #febc2e;
+}
+
+.tl.green {
+  background: #28c840;
+}
+
+.mac-title {
+  justify-self: center;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.78);
+  letter-spacing: 0.2px;
+  font-weight: 500;
+}
+
+:root[data-theme="light"] .mac-title {
+  color: rgba(0, 0, 0, 0.60);
+}
+
+.spacer {
+  width: 90px;
+}
+
+.mac-content {
+  padding: 1.5rem;
+  max-height: calc(90vh - 34px);
+  overflow-y: auto;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+:root[data-theme="light"] .mac-content {
+  color: rgba(0, 0, 0, 0.87);
+}
+
+/* Scrollbar styling for mac-content */
+.mac-content::-webkit-scrollbar {
+  width: 10px;
+}
+
+.mac-content::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+}
+
+.mac-content::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  border: 2px solid rgba(20, 22, 28, 0.92);
+}
+
+.mac-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+:root[data-theme="light"] .mac-content::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+:root[data-theme="light"] .mac-content::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-color: rgba(255, 255, 255, 0.95);
+}
+
+:root[data-theme="light"] .mac-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.situation-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme="light"] .situation-header {
+  border-bottom-color: rgba(0, 0, 0, 0.1);
+}
+
+.situation-label {
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+  margin: 0;
+}
+
+.situation-header h2 {
+  margin: 0.15rem 0 0;
+}
+
+.situation-imperative {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: rgb(239, 68, 68);
+  font-weight: 600;
+  padding: 0.35rem 0.6rem;
+  background: rgba(239, 68, 68, 0.1);
+  border-radius: 0.5rem;
+  display: inline-block;
+}
+
+.situation-traits {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.briefing-section {
+  background: rgba(139, 92, 246, 0.18);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+:root[data-theme="light"] .briefing-section {
+  background: rgba(139, 92, 246, 0.08);
+  border-color: rgba(139, 92, 246, 0.20);
+}
+
+.briefing-section.identity-section {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+:root[data-theme="light"] .briefing-section.identity-section {
+  background: rgba(59, 130, 246, 0.08);
+  border-color: rgba(59, 130, 246, 0.20);
+}
+
+.briefing-section.mission-section {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+:root[data-theme="light"] .briefing-section.mission-section {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.20);
+}
+
+.briefing-section.situation-section {
+  background: rgba(34, 197, 94, 0.18);
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+:root[data-theme="light"] .briefing-section.situation-section {
+  background: rgba(34, 197, 94, 0.08);
+  border-color: rgba(34, 197, 94, 0.20);
+}
+
+.briefing-section.rules-section {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+:root[data-theme="light"] .briefing-section.rules-section {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.20);
+}
+
+.briefing-section.resources-section {
+  background: rgba(168, 85, 247, 0.18);
+  border-color: rgba(168, 85, 247, 0.35);
+}
+
+:root[data-theme="light"] .briefing-section.resources-section {
+  background: rgba(168, 85, 247, 0.08);
+  border-color: rgba(168, 85, 247, 0.20);
+}
+
+.briefing-section.tracking-section {
+  background: rgba(100, 116, 139, 0.18);
+  border-color: rgba(100, 116, 139, 0.35);
+}
+
+:root[data-theme="light"] .briefing-section.tracking-section {
+  background: rgba(100, 116, 139, 0.08);
+  border-color: rgba(100, 116, 139, 0.20);
+}
+
+.briefing-section h3 {
+  margin: 0 0 0.75rem;
+  color: rgb(167, 139, 250);
+  font-weight: 600;
+}
+
+:root[data-theme="light"] .briefing-section h3 {
+  color: rgb(109, 40, 217);
+}
+
+.identity-section h3 {
+  color: rgb(96, 165, 250);
+}
+
+:root[data-theme="light"] .identity-section h3 {
+  color: rgb(37, 99, 235);
+}
+
+.mission-section h3 {
+  color: rgb(252, 165, 165);
+}
+
+:root[data-theme="light"] .mission-section h3 {
+  color: rgb(220, 38, 38);
+}
+
+.situation-section h3 {
+  color: rgb(134, 239, 172);
+}
+
+:root[data-theme="light"] .situation-section h3 {
+  color: rgb(22, 163, 74);
+}
+
+.rules-section h3 {
+  color: rgb(251, 191, 36);
+}
+
+:root[data-theme="light"] .rules-section h3 {
+  color: rgb(217, 119, 6);
+}
+
+.resources-section h3 {
+  color: rgb(196, 181, 253);
+}
+
+:root[data-theme="light"] .resources-section h3 {
+  color: rgb(126, 34, 206);
+}
+
+.tracking-section h3 {
+  color: rgb(148, 163, 184);
+}
+
+:root[data-theme="light"] .tracking-section h3 {
+  color: rgb(71, 85, 105);
+}
+
+.briefing-item {
+  margin-bottom: 0.85rem;
+}
+
+.briefing-item:last-child {
+  margin-bottom: 0;
+}
+
+.briefing-item strong {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: rgba(255, 255, 255, 0.95);
+  font-weight: 600;
+}
+
+:root[data-theme="light"] .briefing-item strong {
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.briefing-item.full-width {
+  grid-column: 1 / -1;
+}
+
+.objective-text {
+  margin: 0.3rem 0 0;
+  padding: 0.6rem 0.75rem;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 0.5rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+:root[data-theme="light"] .objective-text {
+  background: rgba(239, 68, 68, 0.08);
+  color: rgba(0, 0, 0, 0.87);
+  border-color: rgba(239, 68, 68, 0.20);
+}
+
+.briefing-list {
+  list-style: disc;
+  padding-left: 1.2rem;
+  margin: 0.3rem 0 0;
+  line-height: 1.5;
+}
+
+.briefing-list.compact {
+  line-height: 1.4;
+  font-size: 0.95rem;
+}
+
+.briefing-list.compact li {
+  margin-bottom: 0.2rem;
+}
+
+.briefing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.85rem;
+}
+
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+
+.inventory-item-card {
+  background: rgba(0, 0, 0, 0.35);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(139, 92, 246, 0.25);
+}
+
+:root[data-theme="light"] .inventory-item-card {
+  background: rgba(139, 92, 246, 0.08);
+  border-color: rgba(139, 92, 246, 0.20);
+}
+
+.inventory-item-card strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+:root[data-theme="light"] .inventory-item-card strong {
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.item-desc {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+:root[data-theme="light"] .item-desc {
+  color: rgba(0, 0, 0, 0.60);
+}
+
+.relations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.relation-item {
+  padding: 0.6rem 0.75rem;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  border: 1px solid rgba(139, 92, 246, 0.15);
+}
+
+:root[data-theme="light"] .relation-item {
+  background: rgba(139, 92, 246, 0.08);
+  border-color: rgba(139, 92, 246, 0.20);
+}
+
+.relation-item strong {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+:root[data-theme="light"] .relation-item strong {
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.powerups-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.powerup-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.75rem;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 0.5rem;
+  border: 1px solid rgba(168, 85, 247, 0.4);
+}
+
+:root[data-theme="light"] .powerup-card {
+  background: rgba(168, 85, 247, 0.08);
+  border-color: rgba(168, 85, 247, 0.20);
+}
+
+.powerup-icon {
+  font-size: 1.5rem;
+}
+
+.powerup-count {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: rgb(196, 181, 253);
+}
+
+:root[data-theme="light"] .powerup-count {
+  color: rgb(126, 34, 206);
+}
+
+.tracking-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+}
+
+.tracking-item {
+  background: rgba(0, 0, 0, 0.35);
+  padding: 0.6rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(100, 116, 139, 0.25);
+}
+
+:root[data-theme="light"] .tracking-item {
+  background: rgba(100, 116, 139, 0.08);
+  border-color: rgba(100, 116, 139, 0.20);
+}
+
+.tracking-item strong {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.85rem;
+}
+
+:root[data-theme="light"] .tracking-item strong {
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.situation-badge {
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-hover);
+  font-size: 0.9rem;
+}
+
+.situation-card section {
+  margin-bottom: 1.25rem;
+}
+
+.situation-card h3 {
+  margin: 0 0 0.35rem;
+}
+
+.situation-highlight {
+  margin: 0.15rem 0;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.situation-list {
+  list-style: disc;
+  padding-left: 1.2rem;
+  margin: 0.4rem 0;
+  line-height: 1.5;
+}
+
+.situation-muted {
+  margin: 0.35rem 0;
+  color: var(--text-tertiary);
+}
+
+.situation-tags {
+  color: var(--text-tertiary);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 768px) {
+  .situation-card.mac-window {
+    width: 96vw;
+  }
+
+  .mac-content {
+    padding: 1rem;
+  }
+
+  .situation-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .briefing-grid,
+  .tracking-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .inventory-grid,
+  .powerups-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .mac-titlebar {
+    grid-template-columns: 70px 1fr 70px;
+  }
+
+  .spacer {
+    width: 70px;
+  }
+}

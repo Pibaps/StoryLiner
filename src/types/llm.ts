@@ -8,6 +8,11 @@ import type {
   NPCImportance
 } from './gameState';
 
+export interface PromptPack {
+  system_prompt: string;
+  user_prompt: string;
+}
+
 export interface NarrationStyle {
   person: '2nd';
   verbosity: 'low' | 'medium' | 'high';
@@ -115,6 +120,7 @@ export interface LLMRequest {
   version: number;
   mode: string;
   debug: DebugRequest;
+  prompts?: PromptPack;
   context: Context;
   state_summary: StateSummary;
   narrative_summary: string;

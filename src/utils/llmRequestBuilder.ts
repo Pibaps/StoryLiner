@@ -1,4 +1,5 @@
 import type { GameState } from '../types/gameState';
+import type { StoryConfig } from '../types/storyConfig';
 import type { 
   LLMRequest, 
   StateSummary, 
@@ -110,7 +111,8 @@ export function buildLLMRequest(
   gameState: GameState,
   playerInput: string,
   powerupUsed: string | null = null,
-  previousTurns: Array<{ ai_output?: { turn_summary?: string } }> = []
+  previousTurns: Array<{ ai_output?: { turn_summary?: string } }> = [],
+  storyConfig?: StoryConfig
 ): LLMRequest {
   const stateSummary = buildStateSummary(gameState);
   const narrativeSummary = buildNarrativeSummary(stateSummary);
@@ -126,6 +128,7 @@ export function buildLLMRequest(
     debug: {
       debug_mode: gameState.meta.debug_mode,
     },
+    prompts: storyConfig?.prompt_pack,
     context: {
       rules: {
         tone: 'cinématographique, immersif, pas de méta. Les attitudes (attitude) et relations (relationship_to_player) des PNJ doivent influencer explicitement la façon dont ils parlent, font confiance, aident, menacent ou ignorent le joueur.',

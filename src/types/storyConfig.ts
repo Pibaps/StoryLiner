@@ -43,11 +43,51 @@ export interface StoryConfigLocation {
   visited_at_start: boolean;
 }
 
+export interface StoryConfigStartingScene {
+  timestamp?: string;
+  location_id?: string;
+  beats?: string[];
+  npc_dialogue_seed?: string[];
+}
+
 export interface StoryConfigRulesOverrides {
   max_turns_recommended?: number;
   allowed_objective_change?: boolean;
   // Future v0.5+: custom rules like double jump, magic, etc.
   special_rules?: string[];
+}
+
+export interface StoryPromptPack {
+  system_prompt: string;
+  user_prompt: string;
+}
+
+export interface PlayerBriefing {
+  identity: string;
+  function?: string;
+  cover?: string;
+  imperative?: string;
+  traits?: string[];
+  reputation?: {
+    newsroom?: string;
+    authorities?: string;
+    [key: string]: string | undefined;
+  };
+  objective?: string;
+  relationships?: string[];
+  stakes?: string[];
+  knowledge?: string[];
+  initial_inventory?: Array<{
+    id: string;
+    label: string;
+    desc: string;
+  }>;
+  npc_relations?: Record<string, string>;
+  active_threads?: string[];
+}
+
+export interface SituationHints {
+  reminders: string[];
 }
 
 export interface StoryConfig {
@@ -61,5 +101,11 @@ export interface StoryConfig {
   npcs: StoryConfigNPC[];
   main_objective: string;
   initial_open_threads: string[];
+  prompt_pack?: StoryPromptPack;
+  player_briefing?: PlayerBriefing;
+  situation_hints?: SituationHints;
   rules_overrides?: StoryConfigRulesOverrides;
+  starting_scene?: StoryConfigStartingScene;
+  current_narrative_summary?: string[];
+  short_state_summary?: Record<string, string>;
 }

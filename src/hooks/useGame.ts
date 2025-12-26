@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type { SaveFile, Turn, PowerupType } from '../types/gameState';
 import type { LLMResponse } from '../types/llm';
 import { createNewSaveFile } from '../utils/gameInitializer';
+import { getStoryById } from '../config/stories/index';
 import { applyGameStateUpdates } from '../utils/gameStateUpdater';
 import { buildLLMRequest } from '../utils/llmRequestBuilder';
 import { saveToLocalStorage, loadFromLocalStorage } from '../utils/saveManager';
@@ -19,9 +20,8 @@ export function useGame() {
     if (existingSave) {
       setSaveFile(existingSave);
     } else {
-      const newSave = createNewSaveFile();
-      setSaveFile(newSave);
-      saveToLocalStorage(newSave);
+      // No auto-start; wait for story selection in UI
+      setSaveFile(null);
     }
   }, []);
 
@@ -44,12 +44,14 @@ export function useGame() {
       setOutOfGameMessage(null);
 
       try {
+        const storyConfig = getStoryById(saveFile.game_state_current.core.theme);
         // Build LLM request
         const llmRequest = buildLLMRequest(
           saveFile.game_state_current,
           playerInput,
           powerupUsed,
-          saveFile.timeline
+          saveFile.timeline,
+          storyConfig || undefined
         );
 
         // Call API (returns both raw and validated response)
@@ -185,6 +187,21 @@ export function useGame() {
     error,
     outOfGameMessage,
     startNewGame,
+    startNewGameWithStoryId: (storyId: string) => {
+      const cfg = getStoryById(storyId);
+      if (!cfg) {
+        console.error(`Story not found: ${storyId}`);
+        return;
+      }
+      const newSave = createNewSaveFile(cfg);
+      setSaveFile(newSave);
+      saveToLocalStorage(newSave);
+      setError(null);
+      setOutOfGameMessage(null);
+    },
+    clearToMenu: () => {
+      setSaveFile(null);
+    },
     submitTurn,
     usePowerup,
   };

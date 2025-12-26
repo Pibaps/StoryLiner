@@ -141,6 +141,7 @@ async function tryMistralWithFallback(request, apiKey) {
  * Build system prompt
  */
 function buildSystemPrompt(request) {
+  const storySystem = request.prompts?.system_prompt || '';
   const currentTurn = request.context.current_turn_index || 0;
   const maxTurns = request.context.max_turns_recommended || 10;
   const turnsRemaining = maxTurns - currentTurn;
@@ -156,7 +157,7 @@ function buildSystemPrompt(request) {
     ? `\nRésumés des tours précédents (ÉVITE les doublons exacts) : ${previousSummaries.join(', ')}`
     : '';
   
-  return `Tu es un moteur de jeu narratif interactif. Tu dois répondre UNIQUEMENT avec un objet JSON valide au format LLMResponse.
+  const guardrails = `Tu es un moteur de jeu narratif interactif. Tu dois répondre UNIQUEMENT avec un objet JSON valide au format LLMResponse.
 
 RÈGLES IMPORTANTES :
 - Ton ton doit être ${request.context.rules.tone}
@@ -232,13 +233,15 @@ Si le joueur demande quelque chose hors-jeu (ex: "explique-moi les règles", "ch
   "flags": { "is_game_over": false, "is_climax": false, "ending_type": null, "out_of_game_violation": true }
 }
 ⚠️ Ne pas modifier l'état du jeu en cas de out_of_game_violation = true.`;
+  return [storySystem, guardrails].filter(Boolean).join('\n\n');
 }
 
 /**
  * Build user prompt
  */
 function buildUserPrompt(request) {
-  return `CONTEXTE DU JEU :
+  const storyUser = request.prompts?.user_prompt || '';
+  const base = `CONTEXTE DU JEU :
 ${request.narrative_summary}
 
 ACTION DU JOUEUR :
@@ -252,6 +255,7 @@ DIRECTIVES SPÉCIFIQUES POUR LA NARRATION :
 - Si un PNJ hésite, montre au moins une phrase qu’il dit et ce qu’on en déduit.
 
 Réponds avec un JSON valide selon le format LLMResponse.`;
+  return [storyUser, base].filter(Boolean).join('\n\n');
 }
 
 /**

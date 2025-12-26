@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "id": "enquete_marie_laurent",
+    "label": "L’ombre de la fleuriste",
+    "description": "Une enquête de quartier autour d’un témoignage nocturne.",
+    "recommended_length": "medium"
+  },
+  "initial_player": {
+    "name": "Enquêteur",
+    "role": "Détective indépendant",
+    "traits": ["observateur", "persuasif"]
+  },
+  "locations": [
+    {
+      "id": "rue_fleuriste",
+      "label": "Rue de la fleuriste",
+      "tags": ["urbain", "pavé"],
+      "importance": "high",
+      "danger_level": "low",
+      "type": "outdoor",
+      "visited_at_start": true
+    },
+    {
+      "id": "boutique_fleuriste",
+      "label": "Boutique de Marie",
+      "tags": ["shop", "quartier"],
+      "importance": "high",
+      "danger_level": "low",
+      "type": "indoor",
+      "visited_at_start": false
+    },
+    {
+      "id": "commissariat",
+      "label": "Commissariat",
+      "tags": ["police", "officiel"],
+      "importance": "medium",
+      "danger_level": "low",
+      "type": "institution",
+      "visited_at_start": false
+    }
+  ],
+  "npcs": [
+    {
+      "id": "marie_laurent",
+      "name": "Marie Laurent",
+      "role": "Fleuriste",
+      "importance": "main",
+      "attitude": "nerveuse mais coopérative",
+      "relationship_to_player": "neutre",
+      "start_location_id": "boutique_fleuriste",
+      "tags": ["témoin"]
+    },
+    {
+      "id": "inspecteur_durand",
+      "name": "Inspecteur Durand",
+      "role": "Officier de police",
+      "importance": "side",
+      "attitude": "pressé mais professionnel",
+      "relationship_to_player": "allié",
+      "start_location_id": "commissariat",
+      "tags": ["police"]
+    }
+  ],
+  "main_objective": "Identifier ce qui s’est réellement passé cette nuit-là.",
+  "initial_open_threads": [
+    "Vérifier l’heure exacte du témoignage de Marie",
+    "Relier la clé rouillée trouvée près de la boutique",
+    "Comparer la description de la silhouette observée"
+  ],
+  "prompt_pack": {
+    "system_prompt": "Reste dans un ton d'enquête de quartier, empathique mais précis. Utilise des dialogues clairs avec attribution pour Marie et l'inspecteur. Chaque tour doit apprendre un fait concret (heure, objet, témoin, lieu) et avancer un fil.",
+    "user_prompt": "Rappelle que le joueur est enquêteur indépendant qui veut aider Marie et collaborer avec Durand. Si l'action du joueur est vague, propose une conséquence logique sans inventer d'objets hors inventaire."
+  },
+  "player_briefing": {
+    "identity": "Enquêteur indépendant, discret mais fiable",
+    "cover": "Travaille officieusement pour aider la fleuriste",
+    "relationships": ["Marie Laurent te fait confiance si tu es précis", "L'inspecteur Durand coopère si tu apportes des faits"],
+    "stakes": ["Éviter que le vrai coupable disparaisse", "Protéger la réputation de Marie"],
+    "knowledge": ["Une clé rouillée a été trouvée", "La silhouette a été vue près de la boutique"]
+  },
+  "situation_hints": {
+    "reminders": [
+      "Toujours fournir un détail vérifiable par tour (qui/quoi/où/quand/pourquoi)",
+      "Les PNJ réagissent selon attitude et relation",
+      "Terminer par une conséquence ou piste sans poser de question"
+    ]
+  },
+  "rules_overrides": {
+    "max_turns_recommended": 10,
+    "allowed_objective_change": true,
+    "special_rules": []
+  }
+}

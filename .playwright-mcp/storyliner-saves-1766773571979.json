@@ -1,0 +1,1519 @@
+{
+  "current": "enquete_marie_laurent",
+  "saves": {
+    "daily_planet_sourire_de_proximite": {
+      "metadata": {
+        "save_version": 1,
+        "created_at": "2025-12-26T18:23:40.362Z",
+        "last_played_at": "2025-12-26T18:24:08.801Z",
+        "seed": 916997,
+        "engine_version": "0.5.1"
+      },
+      "game_state_current": {
+        "core": {
+          "run_id": "run_1766773420362_e468qm",
+          "turn_index": 1,
+          "theme": "daily_planet_sourire_de_proximite",
+          "difficulty": "easy",
+          "status": "in_progress"
+        },
+        "player": {
+          "name": "Clark Kent",
+          "role": "Reporter au Daily Planet",
+          "traits": [
+            "observateur et méthodique",
+            "persuasif en interview",
+            "discret sous pression",
+            "double-jeu: protéger sa couverture tout en sauvant des vies"
+          ],
+          "reputation_profile": {
+            "style": "neutre",
+            "perceived_by_npcs": {
+              "lois_lane": "allié",
+              "officier_pont": "hostile",
+              "journaliste_concurrent": "neutre"
+            }
+          },
+          "inventory": [],
+          "flags": {}
+        },
+        "world": {
+          "current_location_id": "dp_newsroom",
+          "locations": {
+            "dp_newsroom": {
+              "label": "Daily Planet — open space rédaction",
+              "tags": [
+                "presse",
+                "metropolis"
+              ],
+              "visited": true,
+              "importance": "high",
+              "danger_level": "low",
+              "type": "office"
+            },
+            "dp_rooftop": {
+              "label": "Daily Planet — toit et cage d'escalier",
+              "tags": [
+                "sortie",
+                "discrète"
+              ],
+              "visited": false,
+              "importance": "medium",
+              "danger_level": "medium",
+              "type": "roof"
+            },
+            "mpd_hq": {
+              "label": "Metropolis Police Department — accueil & salle presse",
+              "tags": [
+                "police",
+                "officiel"
+              ],
+              "visited": false,
+              "importance": "medium",
+              "danger_level": "low",
+              "type": "office"
+            },
+            "tricorner_bridge": {
+              "label": "Pont Tricorner (liaison Metropolis ↔ Gotham)",
+              "tags": [
+                "incident",
+                "preuve"
+              ],
+              "visited": false,
+              "importance": "high",
+              "danger_level": "high",
+              "type": "bridge"
+            },
+            "metropolis_station": {
+              "label": "Gare de Metropolis — hall & quais",
+              "tags": [
+                "foule",
+                "suspect"
+              ],
+              "visited": false,
+              "importance": "medium",
+              "danger_level": "medium",
+              "type": "transport"
+            },
+            "gotham_narrows_edge": {
+              "label": "Gotham — entrée des Narrows (poste de contrôle)",
+              "tags": [
+                "dangereux",
+                "gotham"
+              ],
+              "visited": false,
+              "importance": "medium",
+              "danger_level": "high",
+              "type": "street"
+            },
+            "wgbw_tower": {
+              "label": "Tour WGBW (relais TV/radio régional)",
+              "tags": [
+                "diffusion",
+                "cible"
+              ],
+              "visited": false,
+              "importance": "high",
+              "danger_level": "high",
+              "type": "tower"
+            },
+            "monarch_hotel": {
+              "label": "Hôtel Monarch — salle de gala Wayne Foundation",
+              "tags": [
+                "gala",
+                "élite"
+              ],
+              "visited": false,
+              "importance": "medium",
+              "danger_level": "medium",
+              "type": "hotel"
+            }
+          },
+          "global_flags": {}
+        },
+        "npcs": {
+          "lois_lane": {
+            "name": "Lois Lane",
+            "role": "reporter star, partenaire d'enquête",
+            "importance": "main",
+            "attitude": "préoccupé",
+            "relationship_to_player": "allié",
+            "knows_about_player_traits": [],
+            "secrets_known_by_player": [],
+            "alive": true,
+            "present_location_id": "Daily Planet",
+            "tags": [
+              "presse",
+              "enquête",
+              "audacieuse"
+            ]
+          },
+          "perry_white": {
+            "name": "Perry White",
+            "role": "rédacteur en chef",
+            "importance": "main",
+            "attitude": "autoritaire, protecteur envers son équipe",
+            "relationship_to_player": "mentor",
+            "knows_about_player_traits": [],
+            "secrets_known_by_player": [],
+            "alive": true,
+            "present_location_id": "dp_newsroom",
+            "tags": [
+              "presse",
+              "pression",
+              "deadline"
+            ]
+          },
+          "jimmy_olsen": {
+            "name": "Jimmy Olsen",
+            "role": "photographe / fact-check / scanner police",
+            "importance": "side",
+            "attitude": "enthousiaste, un peu stressé",
+            "relationship_to_player": "allié",
+            "knows_about_player_traits": [],
+            "secrets_known_by_player": [],
+            "alive": true,
+            "present_location_id": "dp_newsroom",
+            "tags": [
+              "presse",
+              "tech",
+              "témoin"
+            ]
+          },
+          "cat_grant": {
+            "name": "Cat Grant",
+            "role": "chroniqueuse, réseau mondain",
+            "importance": "side",
+            "attitude": "piquante, opportuniste",
+            "relationship_to_player": "rivale cordiale",
+            "knows_about_player_traits": [],
+            "secrets_known_by_player": [],
+            "alive": true,
+            "present_location_id": "dp_newsroom",
+            "tags": [
+              "presse",
+              "gossip",
+              "source"
+            ]
+          },
+          "dan_turvey": {
+            "name": "Lieutenant Dan Turvey",
+            "role": "MPD, liaison avec Gotham",
+            "importance": "side",
+            "attitude": "professionnel, méfiant envers les journalistes",
+            "relationship_to_player": "neutre",
+            "knows_about_player_traits": [],
+            "secrets_known_by_player": [],
+            "alive": true,
+            "present_location_id": "mpd_hq",
+            "tags": [
+              "police",
+              "liaison",
+              "accès"
+            ]
+          },
+          "renee_montoya": {
+            "name": "Detective Renee Montoya",
+            "role": "GCPD, en première ligne sur le pont",
+            "importance": "main",
+            "attitude": "tranchante, coopère si on apporte du concret",
+            "relationship_to_player": "alliée conditionnelle",
+            "knows_about_player_traits": [],
+            "secrets_known_by_player": [],
+            "alive": true,
+            "present_location_id": "tricorner_bridge",
+            "tags": [
+              "police",
+              "gotham",
+              "témoin"
+            ]
+          },
+          "ellen_yang": {
+            "name": "Ellen Yang",
+            "role": "technicienne WGBW (diffusion)",
+            "importance": "side",
+            "attitude": "effrayée mais utile",
+            "relationship_to_player": "alliée",
+            "knows_about_player_traits": [],
+            "secrets_known_by_player": [],
+            "alive": true,
+            "present_location_id": "wgbw_tower",
+            "tags": [
+              "témoin",
+              "tech",
+              "otage_potentiel"
+            ]
+          },
+          "bruce_wayne": {
+            "name": "Bruce Wayne",
+            "role": "philanthrope, invité central du gala",
+            "importance": "side",
+            "attitude": "calme, observe plus qu'il ne parle",
+            "relationship_to_player": "neutre (connexion possible)",
+            "knows_about_player_traits": [],
+            "secrets_known_by_player": [],
+            "alive": true,
+            "present_location_id": "monarch_hotel",
+            "tags": [
+              "élite",
+              "gotham",
+              "secret"
+            ]
+          },
+          "smile_messenger": {
+            "name": "Le Messager au sourire",
+            "role": "coursier du Joker (intermédiaire)",
+            "importance": "main",
+            "attitude": "provocateur, fuyant",
+            "relationship_to_player": "adversaire",
+            "knows_about_player_traits": [],
+            "secrets_known_by_player": [],
+            "alive": true,
+            "present_location_id": "metropolis_station",
+            "tags": [
+              "suspect",
+              "joker",
+              "piège"
+            ]
+          }
+        },
+        "story": {
+          "main_objective": "Identifier la phase 2 du plan du Joker",
+          "progress_stage": "beginning",
+          "open_threads": [
+            "Message du Joker: « Souriez à (18 h 00) » diffusé sur une fréquence pirate captée au Daily Planet",
+            "Camionnette média détournée sur le pont Tricorner: retrouver ce qu'elle transportait (ou ce qu'on y a placé)",
+            "Un colis « smile » repéré à la gare de Metropolis: déterminer sa destination réelle",
+            "Rumeur d'une cible symbolique: gala Wayne Foundation à l'Hôtel Monarch ce soir",
+            "La tour WGBW pourrait servir d'amplificateur: vérifier accès, sécurité, et vulnérabilités",
+            "Produits chimiques jaunes sur le pont Tricorner"
+          ],
+          "resolved_threads": [],
+          "ending": null
+        },
+        "meta": {
+          "powerups_available": {
+            "hint": 2,
+            "rewind": 1,
+            "boost_scene": 1
+          },
+          "powerups_used": [],
+          "estimated_remaining_length": "short",
+          "debug_mode": false
+        }
+      },
+      "timeline": [
+        {
+          "id": "turn_0_1766773420362",
+          "index": 0,
+          "timestamp": "2025-12-26T18:23:40.362Z",
+          "turn_type": "system",
+          "player_input": null,
+          "powerup_used": null,
+          "ai_output": {
+            "narration": "Aujourd'hui, (16 h 21)\n\n\nTV en boucle: fumée verte sur un échangeur de Gotham, rires enregistrés en fond sonore\n\nUn flash MPD: « incident chimique » sur le pont Tricorner, frontière temporairement filtrée\n\nDeadline Perry: une édition spéciale à boucler avant (17 h 30)\n\n\n\nPerry White : « Kent, Lane — je veux des faits, pas des frissons. Qui, quoi, où, et vite. »\n\nLois Lane : « Joker à Gotham, et pourtant c'est notre pont qui brûle. Ça sent le débordement organisé. »\n\nJimmy Olsen : « J'ai un bout d'audio sur le scanner… on dirait un compte à rebours, mais c'est codé. »",
+            "turn_summary": "Début de l'enquête",
+            "flags": {
+              "is_climax": false,
+              "is_ending": false,
+              "ending_type": null
+            }
+          },
+          "game_state_after": {
+            "core": {
+              "run_id": "run_1766773420362_e468qm",
+              "turn_index": 0,
+              "theme": "daily_planet_sourire_de_proximite",
+              "difficulty": "easy",
+              "status": "in_progress"
+            },
+            "player": {
+              "name": "Clark Kent",
+              "role": "Reporter au Daily Planet",
+              "traits": [
+                "observateur et méthodique",
+                "persuasif en interview",
+                "discret sous pression",
+                "double-jeu: protéger sa couverture tout en sauvant des vies"
+              ],
+              "reputation_profile": {
+                "style": "neutre",
+                "perceived_by_npcs": {}
+              },
+              "inventory": [],
+              "flags": {}
+            },
+            "world": {
+              "current_location_id": "dp_newsroom",
+              "locations": {
+                "dp_newsroom": {
+                  "label": "Daily Planet — open space rédaction",
+                  "tags": [
+                    "presse",
+                    "metropolis"
+                  ],
+                  "visited": true,
+                  "importance": "high",
+                  "danger_level": "low",
+                  "type": "office"
+                },
+                "dp_rooftop": {
+                  "label": "Daily Planet — toit et cage d'escalier",
+                  "tags": [
+                    "sortie",
+                    "discrète"
+                  ],
+                  "visited": false,
+                  "importance": "medium",
+                  "danger_level": "medium",
+                  "type": "roof"
+                },
+                "mpd_hq": {
+                  "label": "Metropolis Police Department — accueil & salle presse",
+                  "tags": [
+                    "police",
+                    "officiel"
+                  ],
+                  "visited": false,
+                  "importance": "medium",
+                  "danger_level": "low",
+                  "type": "office"
+                },
+                "tricorner_bridge": {
+                  "label": "Pont Tricorner (liaison Metropolis ↔ Gotham)",
+                  "tags": [
+                    "incident",
+                    "preuve"
+                  ],
+                  "visited": false,
+                  "importance": "high",
+                  "danger_level": "high",
+                  "type": "bridge"
+                },
+                "metropolis_station": {
+                  "label": "Gare de Metropolis — hall & quais",
+                  "tags": [
+                    "foule",
+                    "suspect"
+                  ],
+                  "visited": false,
+                  "importance": "medium",
+                  "danger_level": "medium",
+                  "type": "transport"
+                },
+                "gotham_narrows_edge": {
+                  "label": "Gotham — entrée des Narrows (poste de contrôle)",
+                  "tags": [
+                    "dangereux",
+                    "gotham"
+                  ],
+                  "visited": false,
+                  "importance": "medium",
+                  "danger_level": "high",
+                  "type": "street"
+                },
+                "wgbw_tower": {
+                  "label": "Tour WGBW (relais TV/radio régional)",
+                  "tags": [
+                    "diffusion",
+                    "cible"
+                  ],
+                  "visited": false,
+                  "importance": "high",
+                  "danger_level": "high",
+                  "type": "tower"
+                },
+                "monarch_hotel": {
+                  "label": "Hôtel Monarch — salle de gala Wayne Foundation",
+                  "tags": [
+                    "gala",
+                    "élite"
+                  ],
+                  "visited": false,
+                  "importance": "medium",
+                  "danger_level": "medium",
+                  "type": "hotel"
+                }
+              },
+              "global_flags": {}
+            },
+            "npcs": {
+              "lois_lane": {
+                "name": "Lois Lane",
+                "role": "reporter star, partenaire d'enquête",
+                "importance": "main",
+                "attitude": "exigeante mais loyale",
+                "relationship_to_player": "alliée (pousse Clark à agir vite)",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "dp_newsroom",
+                "tags": [
+                  "presse",
+                  "enquête",
+                  "audacieuse"
+                ]
+              },
+              "perry_white": {
+                "name": "Perry White",
+                "role": "rédacteur en chef",
+                "importance": "main",
+                "attitude": "autoritaire, protecteur envers son équipe",
+                "relationship_to_player": "mentor",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "dp_newsroom",
+                "tags": [
+                  "presse",
+                  "pression",
+                  "deadline"
+                ]
+              },
+              "jimmy_olsen": {
+                "name": "Jimmy Olsen",
+                "role": "photographe / fact-check / scanner police",
+                "importance": "side",
+                "attitude": "enthousiaste, un peu stressé",
+                "relationship_to_player": "allié",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "dp_newsroom",
+                "tags": [
+                  "presse",
+                  "tech",
+                  "témoin"
+                ]
+              },
+              "cat_grant": {
+                "name": "Cat Grant",
+                "role": "chroniqueuse, réseau mondain",
+                "importance": "side",
+                "attitude": "piquante, opportuniste",
+                "relationship_to_player": "rivale cordiale",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "dp_newsroom",
+                "tags": [
+                  "presse",
+                  "gossip",
+                  "source"
+                ]
+              },
+              "dan_turvey": {
+                "name": "Lieutenant Dan Turvey",
+                "role": "MPD, liaison avec Gotham",
+                "importance": "side",
+                "attitude": "professionnel, méfiant envers les journalistes",
+                "relationship_to_player": "neutre",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "mpd_hq",
+                "tags": [
+                  "police",
+                  "liaison",
+                  "accès"
+                ]
+              },
+              "renee_montoya": {
+                "name": "Detective Renee Montoya",
+                "role": "GCPD, en première ligne sur le pont",
+                "importance": "main",
+                "attitude": "tranchante, coopère si on apporte du concret",
+                "relationship_to_player": "alliée conditionnelle",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "tricorner_bridge",
+                "tags": [
+                  "police",
+                  "gotham",
+                  "témoin"
+                ]
+              },
+              "ellen_yang": {
+                "name": "Ellen Yang",
+                "role": "technicienne WGBW (diffusion)",
+                "importance": "side",
+                "attitude": "effrayée mais utile",
+                "relationship_to_player": "alliée",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "wgbw_tower",
+                "tags": [
+                  "témoin",
+                  "tech",
+                  "otage_potentiel"
+                ]
+              },
+              "bruce_wayne": {
+                "name": "Bruce Wayne",
+                "role": "philanthrope, invité central du gala",
+                "importance": "side",
+                "attitude": "calme, observe plus qu'il ne parle",
+                "relationship_to_player": "neutre (connexion possible)",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "monarch_hotel",
+                "tags": [
+                  "élite",
+                  "gotham",
+                  "secret"
+                ]
+              },
+              "smile_messenger": {
+                "name": "Le Messager au sourire",
+                "role": "coursier du Joker (intermédiaire)",
+                "importance": "main",
+                "attitude": "provocateur, fuyant",
+                "relationship_to_player": "adversaire",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "metropolis_station",
+                "tags": [
+                  "suspect",
+                  "joker",
+                  "piège"
+                ]
+              }
+            },
+            "story": {
+              "main_objective": "Identifier la phase 2 du plan du Joker et l'empêcher avant la diffusion régionale de (18 h 00), tout en obtenant une preuve publiable.",
+              "progress_stage": "beginning",
+              "open_threads": [
+                "Message du Joker: « Souriez à (18 h 00) » diffusé sur une fréquence pirate captée au Daily Planet",
+                "Camionnette média détournée sur le pont Tricorner: retrouver ce qu'elle transportait (ou ce qu'on y a placé)",
+                "Un colis « smile » repéré à la gare de Metropolis: déterminer sa destination réelle",
+                "Rumeur d'une cible symbolique: gala Wayne Foundation à l'Hôtel Monarch ce soir",
+                "La tour WGBW pourrait servir d'amplificateur: vérifier accès, sécurité, et vulnérabilités"
+              ],
+              "resolved_threads": [],
+              "ending": null
+            },
+            "meta": {
+              "powerups_available": {
+                "hint": 2,
+                "rewind": 1,
+                "boost_scene": 1
+              },
+              "powerups_used": [],
+              "estimated_remaining_length": "short",
+              "debug_mode": false
+            }
+          }
+        },
+        {
+          "id": "turn_1_1766773448801",
+          "index": 1,
+          "timestamp": "2025-12-26T18:24:08.801Z",
+          "turn_type": "player",
+          "player_input": "Je dis à Lois que je vais vérifier le pont Tricorner pour récolter des infos sur place.",
+          "powerup_used": null,
+          "ai_output": {
+            "narration": "Lois Lane lève les yeux de son écran, son regard croisant le vôtre avec une intensité qui trahit son inquiétude. « Le pont Tricorner... C'est une zone sensible. Les autorités ont bouclé l'accès après la découverte du camionnette. Mais si quelqu'un peut glaner des infos, c'est bien toi. » Elle hésite, puis ajoute : « Fais attention. Le Joker ne laisse rien au hasard. »\n\nVous quittez le Daily Planet, le vent froid de Metropolis fouettant votre visage. Le pont Tricorner, un symbole de la ville, est maintenant un champ de ruines et de curiosité morbide. Des barrières de police bloquent l'accès, mais des badauds s'attardent, chuchotant des théories. Un officier en uniforme, l'air harassé, vous repousse : « Désolé, personne ne passe. »\n\nUn homme en costume froissé, visiblement un journaliste concurrent, murmure à votre oreille : « J'ai entendu dire qu'ils ont trouvé des traces de produits chimiques. Quelque chose de jaune... » Il jette un regard nerveux autour de lui avant de s'éloigner rapidement.\n\nUn bruit de moteur attire votre attention. Une voiture de police s'approche, ses phares balayant la foule. L'officier qui vous a repoussé plus tôt semble nerveux, ajustant sa casquette.",
+            "turn_summary": "Enquête sur le pont Tricorner",
+            "flags": {
+              "is_climax": false,
+              "is_ending": false,
+              "ending_type": null
+            }
+          },
+          "game_state_after": {
+            "core": {
+              "run_id": "run_1766773420362_e468qm",
+              "turn_index": 1,
+              "theme": "daily_planet_sourire_de_proximite",
+              "difficulty": "easy",
+              "status": "in_progress"
+            },
+            "player": {
+              "name": "Clark Kent",
+              "role": "Reporter au Daily Planet",
+              "traits": [
+                "observateur et méthodique",
+                "persuasif en interview",
+                "discret sous pression",
+                "double-jeu: protéger sa couverture tout en sauvant des vies"
+              ],
+              "reputation_profile": {
+                "style": "neutre",
+                "perceived_by_npcs": {
+                  "lois_lane": "allié",
+                  "officier_pont": "hostile",
+                  "journaliste_concurrent": "neutre"
+                }
+              },
+              "inventory": [],
+              "flags": {}
+            },
+            "world": {
+              "current_location_id": "dp_newsroom",
+              "locations": {
+                "dp_newsroom": {
+                  "label": "Daily Planet — open space rédaction",
+                  "tags": [
+                    "presse",
+                    "metropolis"
+                  ],
+                  "visited": true,
+                  "importance": "high",
+                  "danger_level": "low",
+                  "type": "office"
+                },
+                "dp_rooftop": {
+                  "label": "Daily Planet — toit et cage d'escalier",
+                  "tags": [
+                    "sortie",
+                    "discrète"
+                  ],
+                  "visited": false,
+                  "importance": "medium",
+                  "danger_level": "medium",
+                  "type": "roof"
+                },
+                "mpd_hq": {
+                  "label": "Metropolis Police Department — accueil & salle presse",
+                  "tags": [
+                    "police",
+                    "officiel"
+                  ],
+                  "visited": false,
+                  "importance": "medium",
+                  "danger_level": "low",
+                  "type": "office"
+                },
+                "tricorner_bridge": {
+                  "label": "Pont Tricorner (liaison Metropolis ↔ Gotham)",
+                  "tags": [
+                    "incident",
+                    "preuve"
+                  ],
+                  "visited": false,
+                  "importance": "high",
+                  "danger_level": "high",
+                  "type": "bridge"
+                },
+                "metropolis_station": {
+                  "label": "Gare de Metropolis — hall & quais",
+                  "tags": [
+                    "foule",
+                    "suspect"
+                  ],
+                  "visited": false,
+                  "importance": "medium",
+                  "danger_level": "medium",
+                  "type": "transport"
+                },
+                "gotham_narrows_edge": {
+                  "label": "Gotham — entrée des Narrows (poste de contrôle)",
+                  "tags": [
+                    "dangereux",
+                    "gotham"
+                  ],
+                  "visited": false,
+                  "importance": "medium",
+                  "danger_level": "high",
+                  "type": "street"
+                },
+                "wgbw_tower": {
+                  "label": "Tour WGBW (relais TV/radio régional)",
+                  "tags": [
+                    "diffusion",
+                    "cible"
+                  ],
+                  "visited": false,
+                  "importance": "high",
+                  "danger_level": "high",
+                  "type": "tower"
+                },
+                "monarch_hotel": {
+                  "label": "Hôtel Monarch — salle de gala Wayne Foundation",
+                  "tags": [
+                    "gala",
+                    "élite"
+                  ],
+                  "visited": false,
+                  "importance": "medium",
+                  "danger_level": "medium",
+                  "type": "hotel"
+                }
+              },
+              "global_flags": {}
+            },
+            "npcs": {
+              "lois_lane": {
+                "name": "Lois Lane",
+                "role": "reporter star, partenaire d'enquête",
+                "importance": "main",
+                "attitude": "préoccupé",
+                "relationship_to_player": "allié",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "Daily Planet",
+                "tags": [
+                  "presse",
+                  "enquête",
+                  "audacieuse"
+                ]
+              },
+              "perry_white": {
+                "name": "Perry White",
+                "role": "rédacteur en chef",
+                "importance": "main",
+                "attitude": "autoritaire, protecteur envers son équipe",
+                "relationship_to_player": "mentor",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "dp_newsroom",
+                "tags": [
+                  "presse",
+                  "pression",
+                  "deadline"
+                ]
+              },
+              "jimmy_olsen": {
+                "name": "Jimmy Olsen",
+                "role": "photographe / fact-check / scanner police",
+                "importance": "side",
+                "attitude": "enthousiaste, un peu stressé",
+                "relationship_to_player": "allié",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "dp_newsroom",
+                "tags": [
+                  "presse",
+                  "tech",
+                  "témoin"
+                ]
+              },
+              "cat_grant": {
+                "name": "Cat Grant",
+                "role": "chroniqueuse, réseau mondain",
+                "importance": "side",
+                "attitude": "piquante, opportuniste",
+                "relationship_to_player": "rivale cordiale",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "dp_newsroom",
+                "tags": [
+                  "presse",
+                  "gossip",
+                  "source"
+                ]
+              },
+              "dan_turvey": {
+                "name": "Lieutenant Dan Turvey",
+                "role": "MPD, liaison avec Gotham",
+                "importance": "side",
+                "attitude": "professionnel, méfiant envers les journalistes",
+                "relationship_to_player": "neutre",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "mpd_hq",
+                "tags": [
+                  "police",
+                  "liaison",
+                  "accès"
+                ]
+              },
+              "renee_montoya": {
+                "name": "Detective Renee Montoya",
+                "role": "GCPD, en première ligne sur le pont",
+                "importance": "main",
+                "attitude": "tranchante, coopère si on apporte du concret",
+                "relationship_to_player": "alliée conditionnelle",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "tricorner_bridge",
+                "tags": [
+                  "police",
+                  "gotham",
+                  "témoin"
+                ]
+              },
+              "ellen_yang": {
+                "name": "Ellen Yang",
+                "role": "technicienne WGBW (diffusion)",
+                "importance": "side",
+                "attitude": "effrayée mais utile",
+                "relationship_to_player": "alliée",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "wgbw_tower",
+                "tags": [
+                  "témoin",
+                  "tech",
+                  "otage_potentiel"
+                ]
+              },
+              "bruce_wayne": {
+                "name": "Bruce Wayne",
+                "role": "philanthrope, invité central du gala",
+                "importance": "side",
+                "attitude": "calme, observe plus qu'il ne parle",
+                "relationship_to_player": "neutre (connexion possible)",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "monarch_hotel",
+                "tags": [
+                  "élite",
+                  "gotham",
+                  "secret"
+                ]
+              },
+              "smile_messenger": {
+                "name": "Le Messager au sourire",
+                "role": "coursier du Joker (intermédiaire)",
+                "importance": "main",
+                "attitude": "provocateur, fuyant",
+                "relationship_to_player": "adversaire",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "metropolis_station",
+                "tags": [
+                  "suspect",
+                  "joker",
+                  "piège"
+                ]
+              }
+            },
+            "story": {
+              "main_objective": "Identifier la phase 2 du plan du Joker",
+              "progress_stage": "beginning",
+              "open_threads": [
+                "Message du Joker: « Souriez à (18 h 00) » diffusé sur une fréquence pirate captée au Daily Planet",
+                "Camionnette média détournée sur le pont Tricorner: retrouver ce qu'elle transportait (ou ce qu'on y a placé)",
+                "Un colis « smile » repéré à la gare de Metropolis: déterminer sa destination réelle",
+                "Rumeur d'une cible symbolique: gala Wayne Foundation à l'Hôtel Monarch ce soir",
+                "La tour WGBW pourrait servir d'amplificateur: vérifier accès, sécurité, et vulnérabilités",
+                "Produits chimiques jaunes sur le pont Tricorner"
+              ],
+              "resolved_threads": [],
+              "ending": null
+            },
+            "meta": {
+              "powerups_available": {
+                "hint": 2,
+                "rewind": 1,
+                "boost_scene": 1
+              },
+              "powerups_used": [],
+              "estimated_remaining_length": "short",
+              "debug_mode": false
+            }
+          }
+        }
+      ],
+      "ui_state": {
+        "theme": "dark",
+        "scroll_position": 0
+      },
+      "debug": {
+        "enabled": false,
+        "last_llm_request": {
+          "version": 1,
+          "mode": "game_turn",
+          "debug": {
+            "debug_mode": false
+          },
+          "context": {
+            "rules": {
+              "tone": "cinématographique, immersif, pas de méta. Les attitudes (attitude) et relations (relationship_to_player) des PNJ doivent influencer explicitement la façon dont ils parlent, font confiance, aident, menacent ou ignorent le joueur.",
+              "narration_style": {
+                "person": "2nd",
+                "verbosity": "medium",
+                "max_paragraphs": 4
+              },
+              "game_constraints": {
+                "max_turns_recommended": 10,
+                "must_converge_to_ending": true,
+                "must_end_with_reaction": true,
+                "allowed_objective_change": true
+              },
+              "player_agency": {
+                "never_override_player_action": true,
+                "interpret_player_input_generously": true
+              },
+              "inventory_logic": {
+                "require_item_to_use_it": true,
+                "cannot_invent_items_not_in_inventory": true
+              },
+              "npc_logic": {
+                "respect_npc_attitude": true,
+                "use_reputation_profile": true,
+                "no_random_personality_resets": true,
+                "behavior_guided_by_relationships": true
+              }
+            },
+            "theme": "daily_planet_sourire_de_proximite",
+            "system_policies": {
+              "stay_in_character": true,
+              "allowed_topics": "uniquement l'histoire et les actions du joueur.",
+              "deny_out_of_game_requests": true,
+              "out_of_game_response_template": "Tu es un jeu narratif. Refuse gentiment les demandes hors histoire et invite le joueur à continuer la fiction.",
+              "json_output_only": true,
+              "json_schema_hint": "Réponds uniquement avec un objet JSON valide au format LLMResponse."
+            },
+            "allow_objective_change": true,
+            "current_turn_index": 0,
+            "max_turns_recommended": 10,
+            "previous_turn_summaries": [
+              "Début de l'enquête"
+            ]
+          },
+          "state_summary": {
+            "player_short": {
+              "role": "Reporter au Daily Planet",
+              "key_traits": [
+                "observateur et méthodique",
+                "persuasif en interview",
+                "discret sous pression",
+                "double-jeu: protéger sa couverture tout en sauvant des vies"
+              ],
+              "current_reputation": "Le joueur est généralement perçu comme neutre.",
+              "inventory_important_items": []
+            },
+            "world_short": {
+              "current_location": "Daily Planet — open space rédaction",
+              "notable_locations_visited": [
+                "Daily Planet — open space rédaction"
+              ],
+              "key_global_flags": []
+            },
+            "npcs_short": [
+              {
+                "npc_id": "lois_lane",
+                "name": "Lois Lane",
+                "role": "reporter star, partenaire d'enquête",
+                "importance": "main",
+                "attitude": "exigeante mais loyale",
+                "relationship_to_player": "alliée (pousse Clark à agir vite)"
+              },
+              {
+                "npc_id": "perry_white",
+                "name": "Perry White",
+                "role": "rédacteur en chef",
+                "importance": "main",
+                "attitude": "autoritaire, protecteur envers son équipe",
+                "relationship_to_player": "mentor"
+              },
+              {
+                "npc_id": "jimmy_olsen",
+                "name": "Jimmy Olsen",
+                "role": "photographe / fact-check / scanner police",
+                "importance": "side",
+                "attitude": "enthousiaste, un peu stressé",
+                "relationship_to_player": "allié"
+              },
+              {
+                "npc_id": "cat_grant",
+                "name": "Cat Grant",
+                "role": "chroniqueuse, réseau mondain",
+                "importance": "side",
+                "attitude": "piquante, opportuniste",
+                "relationship_to_player": "rivale cordiale"
+              },
+              {
+                "npc_id": "dan_turvey",
+                "name": "Lieutenant Dan Turvey",
+                "role": "MPD, liaison avec Gotham",
+                "importance": "side",
+                "attitude": "professionnel, méfiant envers les journalistes",
+                "relationship_to_player": "neutre"
+              },
+              {
+                "npc_id": "renee_montoya",
+                "name": "Detective Renee Montoya",
+                "role": "GCPD, en première ligne sur le pont",
+                "importance": "main",
+                "attitude": "tranchante, coopère si on apporte du concret",
+                "relationship_to_player": "alliée conditionnelle"
+              },
+              {
+                "npc_id": "ellen_yang",
+                "name": "Ellen Yang",
+                "role": "technicienne WGBW (diffusion)",
+                "importance": "side",
+                "attitude": "effrayée mais utile",
+                "relationship_to_player": "alliée"
+              },
+              {
+                "npc_id": "bruce_wayne",
+                "name": "Bruce Wayne",
+                "role": "philanthrope, invité central du gala",
+                "importance": "side",
+                "attitude": "calme, observe plus qu'il ne parle",
+                "relationship_to_player": "neutre (connexion possible)"
+              },
+              {
+                "npc_id": "smile_messenger",
+                "name": "Le Messager au sourire",
+                "role": "coursier du Joker (intermédiaire)",
+                "importance": "main",
+                "attitude": "provocateur, fuyant",
+                "relationship_to_player": "adversaire"
+              }
+            ],
+            "story_short": {
+              "main_objective": "Identifier la phase 2 du plan du Joker et l'empêcher avant la diffusion régionale de (18 h 00), tout en obtenant une preuve publiable.",
+              "progress_stage": "beginning",
+              "open_threads": [
+                "Message du Joker: « Souriez à (18 h 00) » diffusé sur une fréquence pirate captée au Daily Planet",
+                "Camionnette média détournée sur le pont Tricorner: retrouver ce qu'elle transportait (ou ce qu'on y a placé)",
+                "Un colis « smile » repéré à la gare de Metropolis: déterminer sa destination réelle",
+                "Rumeur d'une cible symbolique: gala Wayne Foundation à l'Hôtel Monarch ce soir",
+                "La tour WGBW pourrait servir d'amplificateur: vérifier accès, sécurité, et vulnérabilités"
+              ],
+              "resolved_threads": []
+            }
+          },
+          "narrative_summary": "Vous êtes Reporter au Daily Planet, avec les traits suivants : observateur et méthodique, persuasif en interview, discret sous pression, double-jeu: protéger sa couverture tout en sauvant des vies. Vous êtes actuellement à Daily Planet — open space rédaction. Objectif : Identifier la phase 2 du plan du Joker et l'empêcher avant la diffusion régionale de (18 h 00), tout en obtenant une preuve publiable.. Vous êtes au stade : beginning. Fils ouverts : Message du Joker: « Souriez à (18 h 00) » diffusé sur une fréquence pirate captée au Daily Planet ; Camionnette média détournée sur le pont Tricorner: retrouver ce qu'elle transportait (ou ce qu'on y a placé) ; Un colis « smile » repéré à la gare de Metropolis: déterminer sa destination réelle ; Rumeur d'une cible symbolique: gala Wayne Foundation à l'Hôtel Monarch ce soir ; La tour WGBW pourrait servir d'amplificateur: vérifier accès, sécurité, et vulnérabilités.",
+          "turn_input": {
+            "player_input": "Je dis à Lois que je vais vérifier le pont Tricorner pour récolter des infos sur place.",
+            "powerup_used_code": null
+          }
+        },
+        "last_llm_raw_response": {
+          "narration": "Lois Lane lève les yeux de son écran, son regard croisant le vôtre avec une intensité qui trahit son inquiétude. « Le pont Tricorner... C'est une zone sensible. Les autorités ont bouclé l'accès après la découverte du camionnette. Mais si quelqu'un peut glaner des infos, c'est bien toi. » Elle hésite, puis ajoute : « Fais attention. Le Joker ne laisse rien au hasard. »\n\nVous quittez le Daily Planet, le vent froid de Metropolis fouettant votre visage. Le pont Tricorner, un symbole de la ville, est maintenant un champ de ruines et de curiosité morbide. Des barrières de police bloquent l'accès, mais des badauds s'attardent, chuchotant des théories. Un officier en uniforme, l'air harassé, vous repousse : « Désolé, personne ne passe. »\n\nUn homme en costume froissé, visiblement un journaliste concurrent, murmure à votre oreille : « J'ai entendu dire qu'ils ont trouvé des traces de produits chimiques. Quelque chose de jaune... » Il jette un regard nerveux autour de lui avant de s'éloigner rapidement.\n\nUn bruit de moteur attire votre attention. Une voiture de police s'approche, ses phares balayant la foule. L'officier qui vous a repoussé plus tôt semble nerveux, ajustant sa casquette.",
+          "turn_summary": "Enquête sur le pont Tricorner",
+          "game_state_updates": {
+            "player": {
+              "inventory_add": [],
+              "inventory_remove_ids": [],
+              "traits_add": [],
+              "traits_remove": [],
+              "flags_set_true": [],
+              "flags_set_false": [],
+              "reputation_profile_updates": {
+                "style": null,
+                "perceived_by_npcs": {
+                  "lois_lane": "allié",
+                  "officier_pont": "hostile",
+                  "journaliste_concurrent": "neutre"
+                }
+              }
+            },
+            "world": {
+              "location_change_to": "pont Tricorner",
+              "locations_visited_set_true": [],
+              "global_flags_set_true": [],
+              "global_flags_set_false": []
+            },
+            "npcs": {
+              "updates": [
+                {
+                  "npc_id": "lois_lane",
+                  "attitude": "préoccupé",
+                  "relationship_to_player": "allié",
+                  "alive": true,
+                  "present_location_id": "Daily Planet",
+                  "tags_add": [],
+                  "tags_remove": []
+                },
+                {
+                  "npc_id": "officier_pont",
+                  "attitude": "hostile",
+                  "relationship_to_player": "méfiant",
+                  "alive": true,
+                  "present_location_id": "pont Tricorner",
+                  "tags_add": [],
+                  "tags_remove": []
+                },
+                {
+                  "npc_id": "journaliste_concurrent",
+                  "attitude": "nervieux",
+                  "relationship_to_player": "neutre",
+                  "alive": true,
+                  "present_location_id": "pont Tricorner",
+                  "tags_add": [],
+                  "tags_remove": []
+                }
+              ],
+              "new_npcs": []
+            },
+            "story": {
+              "main_objective": "Identifier la phase 2 du plan du Joker",
+              "progress_stage": "beginning",
+              "open_threads_add": [
+                "Produits chimiques jaunes sur le pont Tricorner"
+              ],
+              "open_threads_resolve": [],
+              "ending": null
+            },
+            "meta": {
+              "powerups_used_this_turn": []
+            }
+          },
+          "updated_narrative_summary": "Enquête en cours sur le pont Tricorner, traces chimiques suspectes.",
+          "flags": {
+            "is_game_over": false,
+            "is_climax": false,
+            "ending_type": null,
+            "out_of_game_violation": false
+          }
+        },
+        "last_llm_clean_response": {
+          "narration": "Lois Lane lève les yeux de son écran, son regard croisant le vôtre avec une intensité qui trahit son inquiétude. « Le pont Tricorner... C'est une zone sensible. Les autorités ont bouclé l'accès après la découverte du camionnette. Mais si quelqu'un peut glaner des infos, c'est bien toi. » Elle hésite, puis ajoute : « Fais attention. Le Joker ne laisse rien au hasard. »\n\nVous quittez le Daily Planet, le vent froid de Metropolis fouettant votre visage. Le pont Tricorner, un symbole de la ville, est maintenant un champ de ruines et de curiosité morbide. Des barrières de police bloquent l'accès, mais des badauds s'attardent, chuchotant des théories. Un officier en uniforme, l'air harassé, vous repousse : « Désolé, personne ne passe. »\n\nUn homme en costume froissé, visiblement un journaliste concurrent, murmure à votre oreille : « J'ai entendu dire qu'ils ont trouvé des traces de produits chimiques. Quelque chose de jaune... » Il jette un regard nerveux autour de lui avant de s'éloigner rapidement.\n\nUn bruit de moteur attire votre attention. Une voiture de police s'approche, ses phares balayant la foule. L'officier qui vous a repoussé plus tôt semble nerveux, ajustant sa casquette.",
+          "turn_summary": "Enquête sur le pont Tricorner",
+          "game_state_updates": {
+            "player": {
+              "inventory_add": [],
+              "inventory_remove_ids": [],
+              "traits_add": [],
+              "traits_remove": [],
+              "flags_set_true": [],
+              "flags_set_false": [],
+              "reputation_profile_updates": {
+                "style": null,
+                "perceived_by_npcs": {
+                  "lois_lane": "allié",
+                  "officier_pont": "hostile",
+                  "journaliste_concurrent": "neutre"
+                }
+              }
+            },
+            "world": {
+              "location_change_to": "pont Tricorner",
+              "locations_visited_set_true": [],
+              "global_flags_set_true": [],
+              "global_flags_set_false": []
+            },
+            "npcs": {
+              "updates": [
+                {
+                  "npc_id": "lois_lane",
+                  "attitude": "préoccupé",
+                  "relationship_to_player": "allié",
+                  "alive": true,
+                  "present_location_id": "Daily Planet",
+                  "tags_add": [],
+                  "tags_remove": []
+                },
+                {
+                  "npc_id": "officier_pont",
+                  "attitude": "hostile",
+                  "relationship_to_player": "méfiant",
+                  "alive": true,
+                  "present_location_id": "pont Tricorner",
+                  "tags_add": [],
+                  "tags_remove": []
+                },
+                {
+                  "npc_id": "journaliste_concurrent",
+                  "attitude": "nervieux",
+                  "relationship_to_player": "neutre",
+                  "alive": true,
+                  "present_location_id": "pont Tricorner",
+                  "tags_add": [],
+                  "tags_remove": []
+                }
+              ],
+              "new_npcs": []
+            },
+            "story": {
+              "main_objective": "Identifier la phase 2 du plan du Joker",
+              "progress_stage": "beginning",
+              "open_threads_add": [
+                "Produits chimiques jaunes sur le pont Tricorner"
+              ],
+              "open_threads_resolve": [],
+              "ending": null
+            },
+            "meta": {
+              "powerups_used_this_turn": []
+            }
+          },
+          "updated_narrative_summary": "Enquête en cours sur le pont Tricorner, traces chimiques suspectes.",
+          "flags": {
+            "is_game_over": false,
+            "is_climax": false,
+            "ending_type": null,
+            "out_of_game_violation": false
+          }
+        },
+        "error_logs": []
+      }
+    },
+    "enquete_marie_laurent": {
+      "metadata": {
+        "save_version": 1,
+        "created_at": "2025-12-26T18:26:00.661Z",
+        "last_played_at": "2025-12-26T18:26:00.661Z",
+        "seed": 773129,
+        "engine_version": "0.5.1"
+      },
+      "game_state_current": {
+        "core": {
+          "run_id": "run_1766773560661_9jqw55",
+          "turn_index": 0,
+          "theme": "enquete_marie_laurent",
+          "difficulty": "easy",
+          "status": "in_progress"
+        },
+        "player": {
+          "name": "Enquêteur",
+          "role": "Détective indépendant",
+          "traits": [
+            "observateur",
+            "persuasif"
+          ],
+          "reputation_profile": {
+            "style": "neutre",
+            "perceived_by_npcs": {}
+          },
+          "inventory": [],
+          "flags": {}
+        },
+        "world": {
+          "current_location_id": "rue_fleuriste",
+          "locations": {
+            "rue_fleuriste": {
+              "label": "Rue de la fleuriste",
+              "tags": [
+                "urbain",
+                "pavé"
+              ],
+              "visited": true,
+              "importance": "high",
+              "danger_level": "low",
+              "type": "outdoor"
+            },
+            "boutique_fleuriste": {
+              "label": "Boutique de Marie",
+              "tags": [
+                "shop",
+                "quartier"
+              ],
+              "visited": false,
+              "importance": "high",
+              "danger_level": "low",
+              "type": "indoor"
+            },
+            "commissariat": {
+              "label": "Commissariat",
+              "tags": [
+                "police",
+                "officiel"
+              ],
+              "visited": false,
+              "importance": "medium",
+              "danger_level": "low",
+              "type": "institution"
+            }
+          },
+          "global_flags": {}
+        },
+        "npcs": {
+          "marie_laurent": {
+            "name": "Marie Laurent",
+            "role": "Fleuriste",
+            "importance": "main",
+            "attitude": "nerveuse mais coopérative",
+            "relationship_to_player": "neutre",
+            "knows_about_player_traits": [],
+            "secrets_known_by_player": [],
+            "alive": true,
+            "present_location_id": "boutique_fleuriste",
+            "tags": [
+              "témoin"
+            ]
+          },
+          "inspecteur_durand": {
+            "name": "Inspecteur Durand",
+            "role": "Officier de police",
+            "importance": "side",
+            "attitude": "pressé mais professionnel",
+            "relationship_to_player": "allié",
+            "knows_about_player_traits": [],
+            "secrets_known_by_player": [],
+            "alive": true,
+            "present_location_id": "commissariat",
+            "tags": [
+              "police"
+            ]
+          }
+        },
+        "story": {
+          "main_objective": "Identifier ce qui s’est réellement passé cette nuit-là.",
+          "progress_stage": "beginning",
+          "open_threads": [
+            "Vérifier l’heure exacte du témoignage de Marie",
+            "Relier la clé rouillée trouvée près de la boutique",
+            "Comparer la description de la silhouette observée"
+          ],
+          "resolved_threads": [],
+          "ending": null
+        },
+        "meta": {
+          "powerups_available": {
+            "hint": 2,
+            "rewind": 1,
+            "boost_scene": 1
+          },
+          "powerups_used": [],
+          "estimated_remaining_length": "medium",
+          "debug_mode": false
+        }
+      },
+      "timeline": [
+        {
+          "id": "turn_0_1766773560661",
+          "index": 0,
+          "timestamp": "2025-12-26T18:26:00.661Z",
+          "turn_type": "system",
+          "player_input": null,
+          "powerup_used": null,
+          "ai_output": {
+            "narration": "Vous vous tenez au cœur du centre-ville, alors que l'aube commence à peine à éclairer les rues pavées. L'air est frais, et une légère brume s'accroche encore aux façades des immeubles. Hier soir, un incident mystérieux s'est produit ici même : un vol étrange dont personne ne comprend encore les tenants et aboutissants.\n\nDes témoins parlent d'une silhouette suspecte aperçue près de l'ancien entrepôt, mais les détails restent flous. L'inspecteur Durand, un vétéran de la police locale, mène l'enquête officielle depuis le commissariat. Pendant ce temps, Marie Laurent, une habitante du quartier, semble avoir des informations qu'elle hésite à partager.\n\nVous sentez que cette affaire cache quelque chose de plus profond. Votre instinct vous dit qu'il est temps d'agir.\n\nQue faites-vous ?",
+            "turn_summary": "Début de l'enquête",
+            "flags": {
+              "is_climax": false,
+              "is_ending": false,
+              "ending_type": null
+            }
+          },
+          "game_state_after": {
+            "core": {
+              "run_id": "run_1766773560661_9jqw55",
+              "turn_index": 0,
+              "theme": "enquete_marie_laurent",
+              "difficulty": "easy",
+              "status": "in_progress"
+            },
+            "player": {
+              "name": "Enquêteur",
+              "role": "Détective indépendant",
+              "traits": [
+                "observateur",
+                "persuasif"
+              ],
+              "reputation_profile": {
+                "style": "neutre",
+                "perceived_by_npcs": {}
+              },
+              "inventory": [],
+              "flags": {}
+            },
+            "world": {
+              "current_location_id": "rue_fleuriste",
+              "locations": {
+                "rue_fleuriste": {
+                  "label": "Rue de la fleuriste",
+                  "tags": [
+                    "urbain",
+                    "pavé"
+                  ],
+                  "visited": true,
+                  "importance": "high",
+                  "danger_level": "low",
+                  "type": "outdoor"
+                },
+                "boutique_fleuriste": {
+                  "label": "Boutique de Marie",
+                  "tags": [
+                    "shop",
+                    "quartier"
+                  ],
+                  "visited": false,
+                  "importance": "high",
+                  "danger_level": "low",
+                  "type": "indoor"
+                },
+                "commissariat": {
+                  "label": "Commissariat",
+                  "tags": [
+                    "police",
+                    "officiel"
+                  ],
+                  "visited": false,
+                  "importance": "medium",
+                  "danger_level": "low",
+                  "type": "institution"
+                }
+              },
+              "global_flags": {}
+            },
+            "npcs": {
+              "marie_laurent": {
+                "name": "Marie Laurent",
+                "role": "Fleuriste",
+                "importance": "main",
+                "attitude": "nerveuse mais coopérative",
+                "relationship_to_player": "neutre",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "boutique_fleuriste",
+                "tags": [
+                  "témoin"
+                ]
+              },
+              "inspecteur_durand": {
+                "name": "Inspecteur Durand",
+                "role": "Officier de police",
+                "importance": "side",
+                "attitude": "pressé mais professionnel",
+                "relationship_to_player": "allié",
+                "knows_about_player_traits": [],
+                "secrets_known_by_player": [],
+                "alive": true,
+                "present_location_id": "commissariat",
+                "tags": [
+                  "police"
+                ]
+              }
+            },
+            "story": {
+              "main_objective": "Identifier ce qui s’est réellement passé cette nuit-là.",
+              "progress_stage": "beginning",
+              "open_threads": [
+                "Vérifier l’heure exacte du témoignage de Marie",
+                "Relier la clé rouillée trouvée près de la boutique",
+                "Comparer la description de la silhouette observée"
+              ],
+              "resolved_threads": [],
+              "ending": null
+            },
+            "meta": {
+              "powerups_available": {
+                "hint": 2,
+                "rewind": 1,
+                "boost_scene": 1
+              },
+              "powerups_used": [],
+              "estimated_remaining_length": "medium",
+              "debug_mode": false
+            }
+          }
+        }
+      ],
+      "ui_state": {
+        "theme": "dark",
+        "scroll_position": 0
+      },
+      "debug": {
+        "enabled": false,
+        "last_llm_request": null,
+        "last_llm_raw_response": null,
+        "last_llm_clean_response": null,
+        "error_logs": []
+      }
+    }
+  },
+  "exported_at": "2025-12-26T18:26:11.977Z"
+}

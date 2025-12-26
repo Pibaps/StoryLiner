@@ -6,14 +6,20 @@ import { PlayerInput, PlayerInputRef } from './PlayerInput';
 import { Timeline } from './Timeline';
 import { GameOver } from './GameOver';
 import { exportSaveFile } from '../utils/saveManager';
+import { SituationPanel } from './SituationPanel';
+import { GenieFiltersDefs } from './GenieFiltersDefs';
+import { getStoryById } from '../config/stories/index';
 import type { PowerupType } from '../types/gameState';
 import './Game.css';
 
-export const Game: React.FC = () => {
+export const Game: React.FC<{ onReturnToMenu?: () => void }> = ({ onReturnToMenu }) => {
   const { saveFile, loading, error, outOfGameMessage, startNewGame, submitTurn } = useGame();
   const [scrollToTurnId, setScrollToTurnId] = useState<string | null>(null);
   const playerInputRef = useRef<PlayerInputRef>(null);
+  const situationButtonRef = useRef<HTMLButtonElement>(null);
   const [wasLoading, setWasLoading] = useState(false);
+  const [showSituation, setShowSituation] = useState(false);
+  const [hasShownInitialBriefing, setHasShownInitialBriefing] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(() => {
     // Load theme from localStorage or default to dark
     const saved = localStorage.getItem('storyliner-theme');
@@ -42,6 +48,17 @@ export const Game: React.FC = () => {
     }
   }, [wasLoading, loading, error]);
 
+  // Show initial briefing at turn 0
+  useEffect(() => {
+    if (saveFile && saveFile.game_state_current.core.turn_index === 0 && !hasShownInitialBriefing) {
+      const timer = setTimeout(() => {
+        setShowSituation(true);
+        setHasShownInitialBriefing(true);
+      }, 800);
+      return () => clearTimeout(timer);
+    }
+  }, [saveFile, hasShownInitialBriefing]);
+
   if (!saveFile) {
     return (
       <div className="loading-screen">
@@ -53,6 +70,7 @@ export const Game: React.FC = () => {
 
   const currentTurn = saveFile.timeline[saveFile.timeline.length - 1];
   const isGameOver = saveFile.game_state_current.core.status === 'finished';
+  const storyConfig = getStoryById(saveFile.game_state_current.core.theme);
 
   const handleSubmit = (input: string, powerup: PowerupType | null) => {
     submitTurn(input, powerup);
@@ -84,6 +102,7 @@ export const Game: React.FC = () => {
   return (
     <div className="game-container">
       <ParticleBackground isDarkMode={isDarkMode} />
+      <GenieFiltersDefs />
 
       {/* Floating action buttons */}
       <div className="floating-buttons">
@@ -95,6 +114,17 @@ export const Game: React.FC = () => {
         </button>
         <button className="floating-button" onClick={handleExport} title="Exporter">
           💾
+        </button>
+        <button 
+          ref={situationButtonRef}
+          className="floating-button" 
+          onClick={() => setShowSituation(true)} 
+          title="Fiche personnage"
+        >
+          📋
+        </button>
+        <button className="floating-button" onClick={onReturnToMenu} title="Retour menu">
+          🏠
         </button>
       </div>
 
@@ -143,6 +173,16 @@ export const Game: React.FC = () => {
           onSelectTurn={handleTimelineClick}
         />
       </main>
+
+      {showSituation && (
+        <SituationPanel
+          gameState={saveFile.game_state_current}
+          storyConfig={storyConfig}
+          buttonRef={situationButtonRef}
+          isInitialBriefing={saveFile.game_state_current.core.turn_index === 0}
+          onClose={() => setShowSituation(false)}
+        />
+      )}
     </div>
   );
 };
