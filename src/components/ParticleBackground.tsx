@@ -18,6 +18,7 @@ export function ParticleBackground({ isDarkMode = true }: ParticleBackgroundProp
   const particlesRef = useRef<Particle[]>([]);
   const mouseRef = useRef({ x: 0, y: 0 });
   const animationFrameRef = useRef<number>();
+  const timeRef = useRef<number>(0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -44,6 +45,8 @@ export function ParticleBackground({ isDarkMode = true }: ParticleBackgroundProp
       size: Math.random() * 2 + 1,
     }));
 
+    timeRef.current = 0;
+
     // Mouse tracking
     const handleMouseMove = (e: MouseEvent) => {
       mouseRef.current = { x: e.clientX, y: e.clientY };
@@ -58,8 +61,17 @@ export function ParticleBackground({ isDarkMode = true }: ParticleBackgroundProp
 
       const particles = particlesRef.current;
       const mouse = mouseRef.current;
+      timeRef.current += 0.005;
 
-      particles.forEach((particle) => {
+      particles.forEach((particle, index) => {
+        // Automatic slow drift using sine/cosine waves
+        const driftX = Math.sin(timeRef.current + index * 0.5) * 0.005;
+        const driftY = Math.cos(timeRef.current + index * 0.3) * 0.005;
+        
+        // Apply passive drift
+        particle.vx += driftX;
+        particle.vy += driftY;
+
         // Mouse interaction
         const dx = mouse.x - particle.x;
         const dy = mouse.y - particle.y;

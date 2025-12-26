@@ -63,6 +63,7 @@ export interface Context {
   allow_objective_change: boolean;
   current_turn_index: number;
   max_turns_recommended: number;
+  previous_turn_summaries?: string[];
 }
 
 export interface PlayerShort {

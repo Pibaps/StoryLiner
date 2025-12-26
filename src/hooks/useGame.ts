@@ -48,7 +48,8 @@ export function useGame() {
         const llmRequest = buildLLMRequest(
           saveFile.game_state_current,
           playerInput,
-          powerupUsed
+          powerupUsed,
+          saveFile.timeline
         );
 
         // Call API (returns both raw and validated response)

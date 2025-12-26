@@ -109,10 +109,16 @@ export function buildNarrativeSummary(stateSummary: StateSummary): string {
 export function buildLLMRequest(
   gameState: GameState,
   playerInput: string,
-  powerupUsed: string | null = null
+  powerupUsed: string | null = null,
+  previousTurns: Array<{ ai_output?: { turn_summary?: string } }> = []
 ): LLMRequest {
   const stateSummary = buildStateSummary(gameState);
   const narrativeSummary = buildNarrativeSummary(stateSummary);
+
+  // Extract previous turn summaries to avoid duplicates
+  const previousTurnSummaries = previousTurns
+    .map(turn => turn.ai_output?.turn_summary)
+    .filter((summary): summary is string => !!summary);
 
   return {
     version: 1,
@@ -163,6 +169,7 @@ export function buildLLMRequest(
       allow_objective_change: true,
       current_turn_index: gameState.core.turn_index,
       max_turns_recommended: 10,
+      previous_turn_summaries: previousTurnSummaries,
     },
     state_summary: stateSummary,
     narrative_summary: narrativeSummary,

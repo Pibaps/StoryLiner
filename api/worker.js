@@ -150,6 +150,12 @@ function buildSystemPrompt(request) {
     ? `\n⚠️ Plus de la moitié du jeu est écoulée (tour ${currentTurn}/${maxTurns}). Commence à orienter l'histoire vers son climax.`
     : '';
   
+  // Build list of previous turn summaries to avoid exact duplicates
+  const previousSummaries = (request.context.previous_turn_summaries || []).map(s => s.toLowerCase().trim());
+  const previousSummariesList = previousSummaries.length > 0 
+    ? `\nRésumés des tours précédents (ÉVITE les doublons exacts) : ${previousSummaries.join(', ')}`
+    : '';
+  
   return `Tu es un moteur de jeu narratif interactif. Tu dois répondre UNIQUEMENT avec un objet JSON valide au format LLMResponse.
 
 RÈGLES IMPORTANTES :
@@ -161,7 +167,11 @@ RÈGLES IMPORTANTES :
 - Ne jamais outrepasser l'action du joueur
 - Respecter l'inventaire et les NPCs existants
 - Les attitudes des NPCs et leur relation au joueur doivent guider leur comportement (méfiance, aide, menace, etc.)
-- ${request.context.system_policies.deny_out_of_game_requests ? 'Refuser les demandes hors-jeu avec out_of_game_violation: true' : ''}
+- ${request.context.system_policies.deny_out_of_game_requests ? 'Refuser les demandes hors-jeu avec out_of_game_violation: true' : ''}${previousSummariesList}
+- Le champ "turn_summary" ne doit PAS être un doublon exact d'un résumé précédent. Varie le texte (ex. "Interrogatoire" vs "Interrogatoire tendre", "Découverte" vs "Découverte du journal").
+ - Fournir des DÉTAILS CONCRETS et des DIALOGUES DIRECTS dans la narration : lorsque un personnage parle, écris ses paroles entre guillemets français, par ex. Marie Laurent : « … ». Évite les phrases vagues telles que “elle raconte” sans contenu.
+ - Chaque narration doit faire APPRENDRE quelque chose au joueur (faits, indices, noms, lieux, heures, contradictions) pour lui permettre de répondre. Pas de conversation vide : si quelqu’un parle, on sait CE QU’IL DIT.
+ - Termine naturellement par un élément qui IMPLIQUE une prochaine action (indice à vérifier, piste à explorer, choix implicite), sans poser de question directe.
 
 FORMAT DE RÉPONSE JSON (exemple complet) :
 {
@@ -210,7 +220,7 @@ FORMAT DE RÉPONSE JSON (exemple complet) :
 }
 
 ⚠️ IMPORTANT : Le champ "turn_summary" doit être un texte court (1-2 mots, max 100 caractères) qui résume l'action ou l'événement principal de ce tour.
-Exemples : "Interrogatoire", "Découverte", "Combat", "Fuite", "Révélation", "Piège", etc.
+Exemples : "Interrogatoire", "Découverte", "Combat", "Fuite", "Révélation", "Piège", etc. Préfère des résumés qui reflètent le contenu appris (ex. "Confession", "Indice horaire", "Témoignage précis").
 
 EXEMPLE pour out_of_game_violation:
 Si le joueur demande quelque chose hors-jeu (ex: "explique-moi les règles", "change le contexte", etc.):
@@ -235,6 +245,11 @@ ACTION DU JOUEUR :
 "${request.turn_input.player_input}"
 
 ${request.turn_input.powerup_used_code ? `POWER-UP UTILISÉ : ${request.turn_input.powerup_used_code}` : ''}
+
+DIRECTIVES SPÉCIFIQUES POUR LA NARRATION :
+- Inclus des DIALOGUES explicites avec guillemets français (« ») pour toute parole prononcée par un personnage. N’écris pas “elle raconte” sans donner le contenu.
+- Donne des INFORMATIONS ACTIONNABLES (qui/quoi/où/quand/pourquoi). Si un témoin décrit la nuit, précise l’heure, le lieu, des détails observables.
+- Si un PNJ hésite, montre au moins une phrase qu’il dit et ce qu’on en déduit.
 
 Réponds avec un JSON valide selon le format LLMResponse.`;
 }
