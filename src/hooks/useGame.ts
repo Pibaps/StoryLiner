@@ -6,7 +6,7 @@ import { getStoryById } from '../config/stories/index';
 import { applyGameStateUpdates } from '../utils/gameStateUpdater';
 import { buildLLMRequest } from '../utils/llmRequestBuilder';
 import { saveToLocalStorage, loadFromLocalStorage } from '../utils/saveManager';
-import { callLLMAPI, callLLMAPIWithRetry } from '../services/apiService';  
+import { callLLMAPIWithRetry } from '../services/apiService';  
 
 export function useGame() {
   const [saveFile, setSaveFile] = useState<SaveFile | null>(null);
