@@ -48,7 +48,6 @@ async function callGemini(request, apiKey, modelName = 'gemini-2.5-flash-lite') 
         generationConfig: {
           temperature: 0.8,
           maxOutputTokens: 2048,
-          responseMimeType: 'application/json',  // Force JSON response
         },
       }),
     }
