@@ -28,7 +28,6 @@ dist-ssr
 .env.local
 .env.production.local
 .env.development.local
-.github/NETLIFY_DEPLOYMENT.md
 
 # Test results and artifacts
 test-results/

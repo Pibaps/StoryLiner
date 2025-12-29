@@ -1,4 +1,4 @@
-// Cloudflare Workers / Netlify / Vercel Function for LLM API
+// Cloudflare Workers / Vercel Function for LLM API
 // This function handles AI requests with fallback support
 
 interface Env {

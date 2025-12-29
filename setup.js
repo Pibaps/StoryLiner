@@ -38,11 +38,10 @@ async function main() {
   console.log('Options:');
   console.log('1. Local mock (for frontend testing without real AI)');
   console.log('2. Cloudflare Workers (recommended for production)');
-  console.log('3. Netlify Functions');
-  console.log('4. Vercel Functions');
-  console.log('5. Custom endpoint\n');
+  console.log('3. Vercel Functions');
+  console.log('4. Custom endpoint\n');
 
-  const choice = await question('Choose an option (1-5): ');
+  const choice = await question('Choose an option (1-4): ');
 
   let apiEndpoint = '/api/turn';
   
@@ -56,14 +55,10 @@ async function main() {
       apiEndpoint = workerUrl.trim();
       break;
     case '3':
-      console.log('\n✅ Using Netlify Functions. Endpoint will be /.netlify/functions/turn');
-      apiEndpoint = '/.netlify/functions/turn';
-      break;
-    case '4':
       console.log('\n✅ Using Vercel Functions. Endpoint will be /api/turn');
       apiEndpoint = '/api/turn';
       break;
-    case '5':
+    case '4':
       const customUrl = await question('Enter your custom API endpoint: ');
       apiEndpoint = customUrl.trim();
       break;
