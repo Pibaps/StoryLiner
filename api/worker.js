@@ -2,31 +2,34 @@
 // This function handles AI requests with fallback support
 
 /**
- * Liste des modèles Gemini disponibles (par ordre de préférence)
- * Profil par défaut pour StoryLiner v0.4.1 : un seul modèle stable pour réduire les tentatives
- * 
- * NOTE: gemini-1.5-flash a été supprimé (retourne systématiquement 404)
+ * Liste des modèles Gemini disponibles gratuitement (par ordre de préférence)
+ * Tous les modèles stables et preview disponibles sur Google AI Studio
+ * NOTE: gemini-2.5-flash supprimé (JSON invalide), utiliser gemini-2.5-flash-lite à la place
  */
 const GEMINI_MODELS = [
-  'gemini-2.5-flash',          // Seul modèle Gemini actif
+  'gemini-2.5-flash-lite',     // Excellent rapport qualité/vitesse
+  'gemini-2.5-pro',            // Meilleur modèle Gemini
+  'gemini-3-flash-preview',    // Dernier modèle (preview)
+  'gemini-3-pro-preview',      // Pro version (preview)
+  'gemini-2.0-flash',          // Stable et rapide
+  'gemma-2-9b',                // Modèle open-weight
 ];
 
 /**
- * Liste des modèles Mistral disponibles en free tier (par ordre de préférence)
- * Utilisé en fallback général
+ * Liste des modèles Mistral disponibles gratuitement en free tier (par ordre de préférence)
+ * Tous les modèles stables de La Plateforme Mistral
  */
 const MISTRAL_MODELS = [
-  'mistral-small-latest',      // Meilleur modèle small
+  'mistral-small-3.2-24b-instruct',  // Meilleur rapport qualité/vitesse
+  'devstral-small-2505',             // Modèle développement optimisé
+  'ministral-3b',                    // Très rapide
+  'codestral',                       // Optimisé pour code
 ];
-
-// Modèles expérimentaux désactivés pour stabilité en v0.4 :
-// 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-2.5-pro'
-// 'open-mistral-nemo', 'codestral-latest', 'pixtral-12b-2409'
 
 /**
  * Call Gemini API avec un modèle spécifique
  */
-async function callGemini(request, apiKey, modelName = 'gemini-2.5-flash') {
+async function callGemini(request, apiKey, modelName = 'gemini-2.5-flash-lite') {
   const systemPrompt = buildSystemPrompt(request);
   const userPrompt = buildUserPrompt(request);
 
@@ -69,7 +72,7 @@ async function callGemini(request, apiKey, modelName = 'gemini-2.5-flash') {
 /**
  * Call Mistral API avec un modèle spécifique
  */
-async function callMistral(request, apiKey, modelName = 'mistral-small-latest') {
+async function callMistral(request, apiKey, modelName = 'mistral-small-3.2-24b-instruct') {
   const systemPrompt = buildSystemPrompt(request);
   const userPrompt = buildUserPrompt(request);
 
@@ -106,35 +109,51 @@ async function callMistral(request, apiKey, modelName = 'mistral-small-latest') 
 }
 
 /**
- * Essaie le seul modèle Gemini (pas de boucle - un seul modèle maintenant)
+ * Essaie tous les modèles Gemini avec fallback automatique
+ * Boucle à travers tous les modèles disponibles jusqu'au succès
  */
 async function tryGeminiWithFallback(request, apiKey) {
-  const model = GEMINI_MODELS[0]; // Seul modèle disponible
-  try {
-    console.log(`Tentative avec Gemini: ${model}`);
-    const response = await callGemini(request, apiKey, model);
-    console.log(`Succès avec Gemini: ${model}`);
-    return { response, provider: 'gemini', model };
-  } catch (error) {
-    console.error(`Échec Gemini (${model}):`, error.message);
-    throw error;
+  let lastError;
+  
+  for (const model of GEMINI_MODELS) {
+    try {
+      console.log(`Tentative avec Gemini: ${model}`);
+      const response = await callGemini(request, apiKey, model);
+      console.log(`✓ Succès avec Gemini: ${model}`);
+      return { response, provider: 'gemini', model };
+    } catch (error) {
+      console.error(`✗ Échec Gemini (${model}):`, error.message);
+      lastError = error;
+      // Continue to next model
+    }
   }
+  
+  // All models failed
+  throw lastError || new Error('All Gemini models failed');
 }
 
 /**
- * Essaie le seul modèle Mistral
+ * Essaie tous les modèles Mistral avec fallback automatique
+ * Boucle à travers tous les modèles disponibles jusqu'au succès
  */
 async function tryMistralWithFallback(request, apiKey) {
-  const model = MISTRAL_MODELS[0]; // Seul modèle disponible
-  try {
-    console.log(`Tentative avec Mistral: ${model}`);
-    const response = await callMistral(request, apiKey, model);
-    console.log(`Succès avec Mistral: ${model}`);
-    return { response, provider: 'mistral', model };
-  } catch (error) {
-    console.error(`Échec Mistral (${model}):`, error.message);
-    throw error;
+  let lastError;
+  
+  for (const model of MISTRAL_MODELS) {
+    try {
+      console.log(`Tentative avec Mistral: ${model}`);
+      const response = await callMistral(request, apiKey, model);
+      console.log(`✓ Succès avec Mistral: ${model}`);
+      return { response, provider: 'mistral', model };
+    } catch (error) {
+      console.error(`✗ Échec Mistral (${model}):`, error.message);
+      lastError = error;
+      // Continue to next model
+    }
   }
+  
+  // All models failed
+  throw lastError || new Error('All Mistral models failed');
 }
 
 /**
@@ -357,7 +376,7 @@ export default {
     try {
       const llmRequest = await request.json();
       
-      const primaryProvider = env.PRIMARY_PROVIDER || 'mistral';  // Mistral par défaut en v0.4.1 pour stabilité
+      const primaryProvider = env.PRIMARY_PROVIDER || 'mistral';  // Mistral par défaut (tous les modèles réactivés avec fallback)
       let result;
       let usedProvider = null;
       let usedModel = null;

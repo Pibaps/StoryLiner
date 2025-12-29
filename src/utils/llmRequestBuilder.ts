@@ -118,7 +118,10 @@ export function buildLLMRequest(
   const narrativeSummary = buildNarrativeSummary(stateSummary);
 
   // Extract previous turn summaries to avoid duplicates
+  // OPTIMIZATION: Keep only last 2 turns to avoid token bloat on Mistral free tier (~15K limit)
+  // Maintains narrative coherence while preventing timeout on longer requests
   const previousTurnSummaries = previousTurns
+    .slice(-2)  // Keep only last 2 turns
     .map(turn => turn.ai_output?.turn_summary)
     .filter((summary): summary is string => !!summary);
 

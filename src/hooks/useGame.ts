@@ -6,7 +6,7 @@ import { getStoryById } from '../config/stories/index';
 import { applyGameStateUpdates } from '../utils/gameStateUpdater';
 import { buildLLMRequest } from '../utils/llmRequestBuilder';
 import { saveToLocalStorage, loadFromLocalStorage } from '../utils/saveManager';
-import { callLLMAPI } from '../services/apiService';  
+import { callLLMAPI, callLLMAPIWithRetry } from '../services/apiService';  
 
 export function useGame() {
   const [saveFile, setSaveFile] = useState<SaveFile | null>(null);
@@ -54,9 +54,10 @@ export function useGame() {
           storyConfig || undefined
         );
 
-        // Call API (returns both raw and validated response)
+        // Call API with retry logic (max 3 attempts with exponential backoff)
+        // This helps handle transient Mistral API timeouts on longer requests
         const { raw: llmRawResponse, response: llmResponse }: { raw: unknown; response: LLMResponse } =
-          await callLLMAPI(llmRequest);
+          await callLLMAPIWithRetry(llmRequest, 3);
 
         // Check for out-of-game violation
         if (llmResponse.flags.out_of_game_violation) {
