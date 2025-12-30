@@ -2,7 +2,7 @@
   "meta": {
     "id": "daily_planet_sourire_de_proximite",
     "label": "Sourire de proximité",
-    "description": "Au Daily Planet, Clark Kent couvre une attaque du Joker à Gotham… qui déborde déjà sur Metropolis.",
+    "description": "Un reporter au Daily Planet courant une attaque du Joker qui déborde de Gotham vers Metropolis. Message pirate mystérieux, trois pistes divergentes. Une course contre la montre pour déjouer la phase 2 et conserver sa couverture.",
     "recommended_length": "short",
     "recommended_turns": "8-12"
   },
@@ -37,7 +37,20 @@
     "identity": "Clark Kent",
     "function": "Reporter au Daily Planet",
     "cover": "Enquête terrain pour une édition spéciale demandée par Perry White",
-    "imperative": "Identité secrète à protéger en toutes circonstances",
+    "motivation_axes": [
+      "Identifier la phase 2 du plan du Joker",
+      "Obtenir une preuve publiable avant la deadline (18h00)",
+      "Protéger les civils sans éveiller les soupçons"
+    ],
+    "red_lines": [
+      "Ton identité de Clark Kent ne doit jamais être compromise",
+      "Aucune ligne plausible ne doit relier tes déplacements à des interventions surhumaines"
+    ],
+    "tensions": [
+      "L'escalade entre Gotham et Metropolis menace de basculer en panique générale",
+      "Perry White attend une info vérifiée pour boucler l'édition à 17h30",
+      "Chaque minute qui passe rapproche la ville de l'activation à 18h00"
+    ],
     "traits": [
       "Observateur et méthodique (repère détails, incohérences, micro-indices)",
       "Persuasif en interview (obtient aveux/infos sous pression, sait reformuler)",
@@ -48,18 +61,11 @@
       "newsroom": "Sérieux, un peu maladroit, mais fiable",
       "authorities": "Toléré si tu apportes du concret; sinon tenu à distance"
     },
-    "objective": "Identifier la phase 2 du plan du Joker et l'empêcher avant (18 h 00), tout en obtenant une preuve publiable",
-    "stakes": [
-      "Empêcher une escalade entre Gotham et Metropolis (panique, attaques en chaîne, prises d'otages)",
-      "Sortir une information vérifiée avant la deadline sans mettre des innocents en danger",
-      "Conserver une \"ligne plausible\" expliquant tes absences/déplacements"
+    "situation_context": [
+      "Alerte: attaque du Joker à Gotham, retombées sur Metropolis",
+      "Deadline: édition spéciale à boucler avant 17h30"
     ],
-    "knowledge": [
-      "Message pirate attribué au Joker: « Souriez à (18 h 00) »",
-      "Incident lié au pont Tricorner (camionnette média détournée / zone bouclée)",
-      "Colis \"smile\" aperçu à la gare de Metropolis",
-      "Hypothèses de cibles: tour WGBW (diffusion), gala Wayne Foundation (Hôtel Monarch)"
-    ],
+
     "initial_inventory": [
       {"id": "badge_presse", "label": "Badge presse Daily Planet", "desc": "ID, accès presse"},
       {"id": "carnet", "label": "Carnet à spirales", "desc": "notes, croquis, listes"},
@@ -78,14 +84,7 @@
       "ellen_yang": "Alliée potentielle; vulnérable, mais possède les infos techniques décisives",
       "bruce_wayne": "Neutre; présence au gala, possible levier d'accès/information",
       "smile_messenger": "Adversaire; intermédiaire du Joker, mobile, aime provoquer"
-    },
-    "active_threads": [
-      "Fréquence pirate: identifier l'origine/relai du message « Souriez à (18 h 00) »",
-      "Pont Tricorner: retrouver ce que la camionnette transportait ou ce qui a été ajouté",
-      "Gare: localiser le colis \"smile\" et déterminer destination/déclencheur",
-      "Gala Monarch: vérifier si c'est la cible, une diversion, ou un point d'accès à un suspect",
-      "Tour WGBW: évaluer vulnérabilités (accès maintenance, ventilation, salle serveurs, relais antenne)"
-    ]
+    }
   },
   "situation_hints": {
     "reminders": [
@@ -289,9 +288,12 @@
     "timestamp": "Aujourd'hui, (16 h 21)",
     "location_id": "dp_newsroom",
     "beats": [
-      "TV en boucle: fumée verte sur un échangeur de Gotham, rires enregistrés en fond sonore",
-      "Un flash MPD: « incident chimique » sur le pont Tricorner, frontière temporairement filtrée",
-      "Deadline Perry: une édition spéciale à boucler avant (17 h 30)"
+      "Sirènes de Gotham captées au loin. TV en boucle: fumée verte dense sur un échangeur de Highway 30, musique de cirque distordue et rires enregistrés en fond sonore. Les chaînes de news spéculent déjà: attaque du Joker? Un incident isolé? Les commentateurs parlent de « produit chimique inconnu », de « zone d'exclusion » et de « victimes possibles ».",
+      "Flash urgent de la Police de Metropolis: « incident chimique confirmé » sur le pont Tricorner (route directe vers Gotham). Une camionnette de média a été détournée. La zone est temporairement filtrée par barrages de police. Premier rapport: « communication pirate en cours d'interception ».",
+      "Infos fragmentées qui remontent: Un colis suspect marqué « SMILE » a été aperçu à la Gare Centrale de Metropolis vers 15h47, adressé à une boîte postale fictive. Rumeurs de signal radio codé sur 103.7 FM. Un message pirate commence à circuler sur les écrans du Daily Planet: « Souriez à (18 h 00) ». Exactement deux heures.",
+      "Perry White reçoit un appel des autorités. Fermeture partielle du pont Tricorner. Évacuation préventive du secteur du Monarch Hotel (gala Wayne Foundation prévu ce soir). Poste de commandement MPD/GCPD installé à l'intersection Harding-3rd. Les officiers refusent de confirmer si c'est lié au Joker ou à Gotham directement.",
+      "Rumeurs dans la salle: interférences électromagnétiques détectées sur la tour WGBW (retransmetteur régional principal). Possibilité que le pirate utilise notre infrastructure pour amplifier son message. Jimmy Olsen a commencé à trier les fréquences: quelque chose ressemble à un compte à rebours audio, mais c'est crypté ou modulé bizarrement.",
+      "Deadline finale: édition spéciale à boucler avant (17 h 30). Perry ordonne enquête immédiate. Lois est prête à sortir. Jimmy reste à décoder les signaux. La salle de rédaction bourdonne d'énergie nerveuse. Quelque part entre le pont Tricorner, la gare, et une menace pirate invisible, il y a une histoire qui pourrait tout basculer — si tu arrives à la trouver avant que le compte à rebours arrive à zéro."
     ],
     "npc_dialogue_seed": [
       "Perry White : « Kent, Lane — je veux des faits, pas des frissons. Qui, quoi, où, et vite. »",
@@ -300,11 +302,12 @@
     ]
   },
   "current_narrative_summary": [
-    "Clark Kent est au Daily Planet quand une alerte tombe: attaque attribuée au Joker à Gotham, avec retombées immédiates sur le pont Tricorner vers Metropolis.",
-    "Un message pirate annonce « Souriez à (18 h 00) », ce qui suggère une seconde phase imminente.",
-    "Perry exige une édition spéciale factuelle avant (17 h 30), Lois veut foncer sur le terrain, Jimmy capte un signal codé.",
-    "Des indices pointent vers trois axes: le pont (preuve matérielle), la gare (colis suspect), et la tour WGBW (diffusion).",
-    "Un gala Wayne Foundation ce soir offre au Joker une cible médiatique parfaite… ou une diversion."
+    "Tu es reporter au Daily Planet depuis trois ans. L'enquête d'investigation, les sources sensibles, la course contre la montre — c'est ton domaine. Ce jour-là, la salle de rédaction était calme jusqu'à 16h21 : une alerte tombe sur tous les écrans. Fumée verte sur un échangeur de Gotham. Rires enregistrés en boucle en fond sonore. Les autorités crient au Joker. La question n'est plus si ça déborde à Metropolis, mais quand.",
+    "Perry White convoque immédiatement la salle. Sa voix est tranchante : « Kent, Lane — je veux des faits, pas des frissons. Qui, quoi, où, et vite. » Un message pirate commence à circuler sur les écrans : « Souriez à (18 h 00) ». Deux heures. L'édition spéciale doit boucler avant 17h30. Perry parle déjà de manchette, d'exclusivité, de crédibilité. Lois Lane se lève, prête à partir sur le terrain. Jimmy Olsen scrute les scanners : il a capté un signal codé qui ressemble à un compte à rebours.",
+    "Les premières infos remontent fragmentées. Incident chimique sur le pont Tricorner vers Gotham — une camionnette média détournée, la zone est filtrée par la police. Un colis suspect marqué « smile » a été aperçu à la gare de Metropolis il y a une heure. Des rumeurs : interférences électromagnétiques sur la tour WGBW, d'où partent les retransmissions régionales. Lois a raison — ça sent comme un débordement organisé, pas une simple escalade.",
+    "Perry exige des confirmations. Il te fixe directement : « Je ne veux pas de théories, Kent. Chaque info que tu me remontes doit avoir une source, une date, un lieu. » Lois pousse pour partir enquêter sur le terrain — le pont, la gare, n'importe où. Jimmy reste rivé à ses appareils, essayant de décoder le signal. La tension dans la rédaction est palpable. Toute la ville s'interroge : qui attaque ? Pourquoi Metropolis ? Et qu'est-ce qu'on doit faire sourire à 18h00 ?",
+    "Ton téléphone bourdonne. Infos fragmentées : un gala Wayne Foundation ce soir au Monarch Hotel. Les autorités de Gotham et Metropolis coopèrent, mais à contrecœur avec la presse. La couverture est protégée — tu dois rester discret, obtenir les faits, ne rien laisser transparaître de ce que tu pourrais savoir au-delà du journalisme ordinaire. Clark Kent doit rester crédible. Clark Kent doit rester vivant.",
+    "Trois pistes te regardent. Trois chemins qui pourraient te mener à la réponse avant que le compte à rebours n'explose. Le colis à la gare. Le signal codé. Le gala ce soir. Quelque chose relie tout ça — quelque chose que le Joker a préparé longtemps avant, dans l'ombre de Gotham. Et maintenant, c'est à toi de le trouver, de le prouver, et de l'arrêter. Avant 18h00."
   ],
   "short_state_summary": {
     "player": "Clark Kent au Daily Planet, couverture à protéger, matériel presse prêt",

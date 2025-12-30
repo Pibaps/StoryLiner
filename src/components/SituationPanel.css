@@ -1,3 +1,7 @@
+/* ============================================
+   SITUATION PANEL - Character Sheet
+   ============================================ */
+
 .situation-overlay {
   position: fixed;
   inset: 0;
@@ -7,33 +11,22 @@
   justify-content: center;
   z-index: 200;
   backdrop-filter: blur(3px);
-  animation: fadeIn 0.3s ease-out;
+  opacity: 0;
+  transition: opacity 0.3s ease, backdrop-filter 0.3s ease;
+}
+
+.situation-overlay.animate-in {
+  opacity: 1;
+}
+
+.situation-overlay.animate-out {
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) .situation-overlay {
     background: rgba(0, 0, 0, 0.25);
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* Genie overlay for animation */
-.genieOverlay {
-  pointer-events: none;
-  will-change: transform, filter;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .genieOverlay {
-    filter: none !important;
   }
 }
 
@@ -48,9 +41,27 @@
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow:
-    0 18px 50px rgba(0, 0, 0, 0.55),
-    0 1px 0 rgba(255, 255, 255, 0.06) inset;
-  position: relative;
+    0 25px 50px -12px rgba(0, 0, 0, 0.5),
+    0 12px 30px -8px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+  transform: scale(0.95) translateY(20px);
+  opacity: 0;
+  transition: 
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.situation-card.mac-window.animate-in {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+.situation-card.mac-window.animate-out {
+  transform: scale(0.95) translateY(10px);
+  opacity: 0;
+  transition: 
+    transform 0.25s cubic-bezier(0.4, 0, 1, 1),
+    opacity 0.25s cubic-bezier(0.4, 0, 1, 1);
 }
 
 :root[data-theme="light"] .situation-card.mac-window {
@@ -583,6 +594,153 @@
   font-size: 0.85rem;
 }
 
+/* ============================================
+   NEW: Stable Sheet Sections
+   ============================================ */
+
+.sheet-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.sheet-section {
+  padding: 1rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  opacity: 0;
+  transform: translateY(10px);
+  animation: sectionSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Animation en cascade pour les sections */
+.sheet-section:nth-child(1) { animation-delay: 0.05s; }
+.sheet-section:nth-child(2) { animation-delay: 0.1s; }
+.sheet-section:nth-child(3) { animation-delay: 0.15s; }
+.sheet-section:nth-child(4) { animation-delay: 0.2s; }
+.sheet-section:nth-child(5) { animation-delay: 0.25s; }
+.sheet-section:nth-child(6) { animation-delay: 0.3s; }
+.sheet-section:nth-child(7) { animation-delay: 0.35s; }
+.sheet-section:nth-child(8) { animation-delay: 0.4s; }
+
+@keyframes sectionSlideIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-section {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sheet-section:last-child {
+  border-bottom: none;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 0.75rem 0;
+}
+
+.section-icon {
+  font-size: 1.2rem;
+}
+
+.update-badge {
+  margin-left: auto;
+  font-size: 0.7rem;
+  padding: 0.2rem 0.5rem;
+  background: var(--accent-gradient);
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.section-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sheet-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.line-icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.line-label {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.line-value {
+  color: var(--text-primary);
+  flex: 1;
+}
+
+.line-neutral .line-value {
+  color: var(--text-primary);
+}
+
+.line-warning .line-value {
+  color: #ff9500;
+}
+
+.line-success .line-value {
+  color: #32d74b;
+}
+
+.line-muted .line-value {
+  color: var(--text-tertiary);
+}
+
+.section-empty {
+  opacity: 0.6;
+}
+
+.section-empty-state {
+  color: var(--text-tertiary);
+  font-size: 0.85rem;
+  font-style: italic;
+  margin: 0;
+}
+
+.subtitle {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.situation-updates {
+  color: var(--accent-primary);
+  font-size: 0.85rem;
+  margin: 0.25rem 0 0 0;
+}
+
+/* Theme variants */
+.theme-journalist {
+  --theme-accent: #0a84ff;
+}
+
+.theme-detective {
+  --theme-accent: #5e5ce6;
+}
+
 @media (max-width: 768px) {
   .situation-card.mac-window {
     width: 96vw;
@@ -613,5 +771,9 @@
 
   .spacer {
     width: 70px;
+  }
+
+  .sheet-sections {
+    gap: 1rem;
   }
 }

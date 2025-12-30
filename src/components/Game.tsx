@@ -179,7 +179,6 @@ export const Game: React.FC<{ onReturnToMenu?: () => void }> = ({ onReturnToMenu
           gameState={saveFile.game_state_current}
           storyConfig={storyConfig}
           buttonRef={situationButtonRef}
-          isInitialBriefing={saveFile.game_state_current.core.turn_index === 0}
           onClose={() => setShowSituation(false)}
         />
       )}

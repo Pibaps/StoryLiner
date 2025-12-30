@@ -66,24 +66,32 @@ export interface PlayerBriefing {
   identity: string;
   function?: string;
   cover?: string;
-  imperative?: string;
+  
+  // Motivations in-universe (remplace "imperative" HRP)
+  motivation_axes?: string[];       // Axes ouverts (ex: "Comprendre l'origine des messages")
+  red_lines?: string[];             // Lignes rouges (ex: "Ta couverture ne doit jamais être compromise")
+  tensions?: string[];              // Tensions en jeu (ex: "La panique se propage entre Gotham et Metropolis")
+  
   traits?: string[];
   reputation?: {
     newsroom?: string;
     authorities?: string;
     [key: string]: string | undefined;
   };
-  objective?: string;
-  relationships?: string[];
-  stakes?: string[];
-  knowledge?: string[];
+  
+  // Remplace "objective" unique par contexte situationnel
+  situation_context?: string[];     // Contexte de départ in-universe
+  initial_leads?: string[];         // Pistes initiales (remplace "knowledge")
+  
   initial_inventory?: Array<{
     id: string;
     label: string;
     desc: string;
   }>;
   npc_relations?: Record<string, string>;
-  active_threads?: string[];
+  
+  // Supprimé: imperative, objective, stakes, knowledge, relationships, active_threads
+  // (maintenant gérés via motivation_axes, red_lines, tensions, initial_leads)
 }
 
 export interface SituationHints {

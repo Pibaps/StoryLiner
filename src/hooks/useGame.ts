@@ -25,14 +25,22 @@ export function useGame() {
     }
   }, []);
 
-  // Start a new game
+  // Start a new game (keeps same story if one is loaded)
   const startNewGame = useCallback(() => {
-    const newSave = createNewSaveFile();
+    let storyConfig = undefined;
+    
+    // If a game is loaded, reuse its story config
+    if (saveFile) {
+      const currentStoryId = saveFile.game_state_current.core.theme;
+      storyConfig = getStoryById(currentStoryId);
+    }
+    
+    const newSave = createNewSaveFile(storyConfig);
     setSaveFile(newSave);
     saveToLocalStorage(newSave);
     setError(null);
     setOutOfGameMessage(null);
-  }, []);
+  }, [saveFile]);
 
   // Submit player input
   const submitTurn = useCallback(

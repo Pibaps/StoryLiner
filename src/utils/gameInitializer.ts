@@ -231,27 +231,8 @@ Que faites-vous ?`;
     narration = config.current_narrative_summary.join('\n\n');
   }
 
-  const briefingParts: string[] = [];
-  if (config?.player_briefing) {
-    const { identity, cover, relationships, stakes, knowledge } = config.player_briefing;
-    const lines: string[] = [];
-    if (identity) lines.push(`Identité: ${identity}`);
-    if (cover) lines.push(`Couverture: ${cover}`);
-    if (relationships?.length) lines.push(`Relations clés: ${relationships.join(' ; ')}`);
-    if (stakes?.length) lines.push(`Enjeux: ${stakes.join(' ; ')}`);
-    if (knowledge?.length) lines.push(`À savoir dès le départ: ${knowledge.join(' ; ')}`);
-    if (lines.length) {
-      briefingParts.push(`Briefing joueur\n- ${lines.join('\n- ')}`);
-    }
-  }
-
-  if (config?.situation_hints?.reminders?.length) {
-    briefingParts.push(`Situation actuelle\n- ${config.situation_hints.reminders.join('\n- ')}`);
-  }
-
-  if (briefingParts.length) {
-    narration = `${briefingParts.join('\n\n')}\n\n${narration}`;
-  }
+  // Note: briefing et hints sont maintenant exclusivement dans la fiche personnage
+  // (via CharacterSheetVM), pas dans la narration
 
   return {
     id: `turn_0_${Date.now()}`,

@@ -2,13 +2,13 @@
   "meta": {
     "id": "enquete_marie_laurent",
     "label": "L’ombre de la fleuriste",
-    "description": "Une enquête de quartier autour d’un témoignage nocturne.",
+    "description": "Une enquête locale dans un quartier tranquille. Marie Laurent, fleuriste respectée, a aperçu une silhouette suspecte près de sa boutique la nuit dernière. Tu es enquêteur indépendant, appelé pour démêler cette affaire avec l'inspecteur Durand.",
     "recommended_length": "medium"
   },
   "initial_player": {
     "name": "Enquêteur",
-    "role": "Détective indépendant",
-    "traits": ["observateur", "persuasif"]
+    "role": "Détective indépendant de confiance",
+    "traits": ["observateur du détail", "entretiens persuasifs", "approche discrète"]
   },
   "locations": [
     {
@@ -72,11 +72,30 @@
     "user_prompt": "Rappelle que le joueur est enquêteur indépendant qui veut aider Marie et collaborer avec Durand. Si l'action du joueur est vague, propose une conséquence logique sans inventer d'objets hors inventaire."
   },
   "player_briefing": {
-    "identity": "Enquêteur indépendant, discret mais fiable",
-    "cover": "Travaille officieusement pour aider la fleuriste",
-    "relationships": ["Marie Laurent te fait confiance si tu es précis", "L'inspecteur Durand coopère si tu apportes des faits"],
-    "stakes": ["Éviter que le vrai coupable disparaisse", "Protéger la réputation de Marie"],
-    "knowledge": ["Une clé rouillée a été trouvée", "La silhouette a été vue près de la boutique"]
+    "identity": "Enquêteur de terrain, discret et méthodique",
+    "function": "Détective indépendant accrédité",
+    "cover": "Appelé par le commissariat pour une consultation spécialisée",
+    "motivation_axes": [
+      "Comprendre ce qui s'est passé cette nuit-là",
+      "Protéger Marie d'accusations injustes",
+      "Maintenir la confiance de l'inspecteur Durand"
+    ],
+    "red_lines": [
+      "Ton indépendance ne doit pas compromettre l'enquête officielle"
+    ],
+    "tensions": [
+      "Le vrai coupable pourrait s'échapper pendant que l'enquête stagne",
+      "La réputation de Marie est en jeu dans le quartier"
+    ],
+    "situation_context": [
+      "Marie Laurent, fleuriste du quartier, a signalé une présence suspecte",
+      "L'inspecteur Durand coopère avec toi sur cette affaire"
+    ],
+
+    "npc_relations": {
+      "marie_laurent": "Te fait confiance si tu restes précis et discret",
+      "inspecteur_durand": "Coopère si tu apportes des faits concrets"
+    }
   },
   "situation_hints": {
     "reminders": [
@@ -85,6 +104,14 @@
       "Terminer par une conséquence ou piste sans poser de question"
     ]
   },
+  "current_narrative_summary": [
+    "Tu es enquêteur indépendant depuis six ans. Affaires délictueuses, disparitions, malversations. Tu démêles tout ça discrètement, loin des projecteurs, avec la confiance de ceux qui n'ont nulle part d'autre à aller. C'est un métier solitaire, mais tu sais que tu fais du bien.",
+    "Ce matin, Durand t'appelle. Sa voix est tendue — il y a quelque chose d'inhabituel. « Marie Laurent. Rue principale. Elle a signalé une présence suspecte hier soir. Pas de vol. Juste... quelque chose. Elle t'a demandé toi, par ton nom. »",
+    "Tu arrives rue de la fleuriste à 14h15. L'après-midi est gris, tranquille. Le commissariat a bouclé un périmètre minimaliste. Durand t'attend devant la vitrine de fleurs. En main, un dossier mince. Il y a quelque chose à cette scène qui ne cadre pas avec les braquages ordinaires.",
+    "« Quelqu'un qui savait où aller, » dit Durand. « Pas hésitant. Pas un rôdeur ordinaire. » Il montre des photos, des notes. Tu sens que ce qu'on t'a rapporté jusqu'à présent n'est que la surface. Il reste des questions, des détails qui ne s'assemblent pas encore.",
+    "Marie t'accueille dans sa boutique. Elle est soulagée, presque reconnaissante. Tu vois la peur dans ses yeux — peur que son nom devienne public, peur d'être associée à quelque chose de louche. « Je ne sais pas ce que c'était, » dit-elle. « Mais j'ai senti qu'on la cherchait. »",
+    "Tu poses ton téléphone et tu regardes autour de toi. La rue. La boutique. Le dossier de Durand. Il y a une histoire ici, quelque chose qui s'est déroulé dans l'obscurité et qui attend maintenant d'être compris. Elle commence maintenant."
+  ],
   "rules_overrides": {
     "max_turns_recommended": 10,
     "allowed_objective_change": true,
