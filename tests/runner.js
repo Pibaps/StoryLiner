@@ -193,7 +193,7 @@ function generateReport() {
   <div class="container">
     <header>
       <h1>🎮 StoryLiner Test Report</h1>
-      <p>Version 0.4.2 • ${new Date().toLocaleString('fr-FR')}</p>
+      <p>Version 0.6.0 • ${new Date().toLocaleString('fr-FR')}</p>
     </header>
     
     <div class="content">

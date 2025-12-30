@@ -188,7 +188,7 @@ Contributions welcome! Please ensure:
 
 ---
 
-**Version**: 0.5.31  
+**Version**: 0.6.0  
 **Last Updated**: December 2024
 
 🎮 Happy gaming!
