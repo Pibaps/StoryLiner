@@ -1,5 +1,5 @@
 import type { GameState } from '../types/gameState';
-import type { StoryConfig } from '../types/storyConfig';
+import type { StoryConfig, WorldInfoEntry } from '../types/storyConfig';
 import type { 
   LLMRequest, 
   StateSummary, 
@@ -8,6 +8,46 @@ import type {
   NPCShort, 
   StoryShort 
 } from '../types/llm';
+import { MemoryManager } from './memoryManager';
+
+// ============================================================================
+// WORLD INFO ACTIVATION
+// ============================================================================
+
+/**
+ * Activate world info entries based on context keywords
+ * Returns array of triggered world info content
+ */
+function activateWorldInfo(
+  worldInfoEntries: WorldInfoEntry[] | undefined,
+  context: string
+): string[] {
+  if (!worldInfoEntries || worldInfoEntries.length === 0) {
+    return [];
+  }
+
+  const contextLower = context.toLowerCase();
+  const activated: string[] = [];
+
+  worldInfoEntries.forEach(entry => {
+    // Always include if marked as always_active
+    if (entry.always_active) {
+      activated.push(entry.content);
+      return;
+    }
+
+    // Check if any keyword triggers this entry
+    const isTriggered = entry.keywords.some(keyword => 
+      contextLower.includes(keyword.toLowerCase())
+    );
+
+    if (isTriggered) {
+      activated.push(entry.content);
+    }
+  });
+
+  return activated;
+}
 
 /**
  * Build a deterministic summary from the game state
@@ -125,6 +165,19 @@ export function buildLLMRequest(
     .map(turn => turn.ai_output?.turn_summary)
     .filter((summary): summary is string => !!summary);
 
+  // Generate memory context from MemoryBank
+  const memoryContext = MemoryManager.generateContext(gameState.memory);
+
+  // Activate world info based on context (player input + narrative summary)
+  const contextForWorldInfo = `${playerInput} ${narrativeSummary}`;
+  const worldInfoActive = activateWorldInfo(storyConfig?.world_info, contextForWorldInfo);
+
+  // Get pinned facts (from both config and game state)
+  const pinnedFacts = [
+    ...(storyConfig?.pinned_facts ?? []),
+    ...gameState.memory.pinned_facts,
+  ];
+
   return {
     version: 1,
     mode: 'game_turn',
@@ -176,6 +229,9 @@ export function buildLLMRequest(
       current_turn_index: gameState.core.turn_index,
       max_turns_recommended: 10,
       previous_turn_summaries: previousTurnSummaries,
+      memory_context: memoryContext.length > 0 ? memoryContext : undefined,
+      world_info_active: worldInfoActive.length > 0 ? worldInfoActive : undefined,
+      pinned_facts: pinnedFacts.length > 0 ? pinnedFacts : undefined,
     },
     state_summary: stateSummary,
     narrative_summary: narrativeSummary,

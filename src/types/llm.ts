@@ -69,6 +69,9 @@ export interface Context {
   current_turn_index: number;
   max_turns_recommended: number;
   previous_turn_summaries?: string[];
+  memory_context?: string[];  // Compressed memory from MemoryBank
+  world_info_active?: string[];  // Triggered world info entries
+  pinned_facts?: string[];  // Critical facts that must be included
 }
 
 export interface PlayerShort {

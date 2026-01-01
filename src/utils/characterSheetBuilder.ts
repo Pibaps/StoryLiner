@@ -269,6 +269,27 @@ function buildSituationSection(
     tone: 'neutral',
   });
 
+  // Pinned Facts (critical information that must never be forgotten)
+  const allPinnedFacts = [
+    ...(config?.pinned_facts || []),
+    ...(gameState.memory.pinned_facts || []),
+  ];
+  
+  if (allPinnedFacts.length > 0) {
+    lines.push({
+      label: '⚠️ Faits Critiques',
+      value: '',
+      tone: 'warning',
+    });
+    
+    allPinnedFacts.forEach(fact => {
+      lines.push({
+        value: `• ${sanitizeInUniverse(fact)}`,
+        tone: 'warning',
+      });
+    });
+  }
+
   // Contexte (depuis briefing.situation_context si présent)
   const briefing = config?.player_briefing;
   if (briefing?.situation_context) {

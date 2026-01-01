@@ -48,6 +48,8 @@ async function callGemini(request, apiKey, modelName = 'gemini-2.5-flash-lite') 
         generationConfig: {
           temperature: 0.8,
           maxOutputTokens: 2048,
+          // Native JSON mode - guarantees valid JSON output
+          response_mime_type: 'application/json',
         },
       }),
     }
@@ -89,6 +91,8 @@ async function callMistral(request, apiKey, modelName = 'mistral-small-3.2-24b-i
       ],
       temperature: 0.8,
       max_tokens: 2048,
+      // Native JSON mode - guarantees valid JSON output
+      response_format: { type: 'json_object' },
     }),
   });
 
@@ -375,6 +379,13 @@ export default {
     try {
       const llmRequest = await request.json();
       
+      // Log de la requête reçue
+      console.log('📥 Requête reçue:', JSON.stringify({
+        player_input: llmRequest?.turn_input?.player_input,
+        turn: llmRequest?.context?.current_turn_index,
+        powerup: llmRequest?.turn_input?.powerup_used_code,
+      }));
+      
       const primaryProvider = env.PRIMARY_PROVIDER || 'mistral';  // Mistral par défaut (tous les modèles réactivés avec fallback)
       let result;
       let usedProvider = null;
@@ -414,6 +425,16 @@ export default {
       }
 
       let response = result.response;
+
+      // Log de la réponse LLM
+      console.log('📤 Réponse LLM:', JSON.stringify({
+        provider: usedProvider,
+        model: usedModel,
+        narration_preview: response.narration?.substring(0, 100) + '...',
+        turn_summary: response.turn_summary,
+        is_game_over: response.flags?.is_game_over,
+        out_of_game: response.flags?.out_of_game_violation,
+      }));
 
       // TODO v0.5: supprimer la logique d'extension côté client et ne garder que celle du worker.
       // If the response seems to end with a player action only (dead-end), ask for a short extension
@@ -468,7 +489,10 @@ export default {
         const npcNames = (llmRequest?.state_summary?.npcs_short || []).map(n => n.name?.toLowerCase()).filter(Boolean);
 
         if (isDeadEnd(response.narration, playerInput, npcNames) && !response.flags?.is_game_over) {
-          console.log('Dead-end detected in worker — requesting extension');
+          console.log('⚠️ Dead-end détecté:', JSON.stringify({
+            last_sentence: response.narration?.split(/[\.\?\!]+/).filter(Boolean).pop()?.trim(),
+            player_input: playerInput
+          }));
           const extensionInstruction = `${playerInput} — Extension: ajoute la réaction d'un PNJ ou un événement concret en conséquence, sans poser directement de question au joueur; termine par un élément qui incite le joueur à agir (ex: une information nouvelle, un choix implicite).`;
           const extensionRequest = Object.assign({}, llmRequest, {
             turn_input: { player_input: extensionInstruction, powerup_used_code: llmRequest.turn_input.powerup_used_code },
@@ -487,6 +511,9 @@ export default {
           }
 
           if (extensionResponse && extensionResponse.narration) {
+            console.log('✅ Extension appliquée:', JSON.stringify({
+              extension_preview: extensionResponse.narration?.substring(0, 100) + '...'
+            }));
             // Append extended narration
             response.narration = response.narration.trim() + '\n\n' + extensionResponse.narration.trim();
 
@@ -521,6 +548,13 @@ export default {
       } catch (deadErr) {
         console.warn('Dead-end detection or extension failed:', deadErr.message || deadErr);
       }
+
+      console.log('✅ Réponse finale envoyée:', JSON.stringify({
+        narration_length: response.narration?.length,
+        turn_summary: response.turn_summary,
+        provider: usedProvider,
+        model: usedModel,
+      }));
 
       return new Response(JSON.stringify(response), {
         headers: {

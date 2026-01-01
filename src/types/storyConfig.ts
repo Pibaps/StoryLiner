@@ -98,6 +98,13 @@ export interface SituationHints {
   reminders: string[];
 }
 
+export interface WorldInfoEntry {
+  id: string;
+  keywords: string[];  // Triggers when these words appear in context
+  content: string;     // Info to inject when triggered
+  always_active: boolean;  // If true, always included in context
+}
+
 export interface StoryConfig {
   meta: StoryConfigMeta;
   initial_player: {
@@ -116,4 +123,6 @@ export interface StoryConfig {
   starting_scene?: StoryConfigStartingScene;
   current_narrative_summary?: string[];
   short_state_summary?: Record<string, string>;
+  world_info?: WorldInfoEntry[];  // Lorebook-style contextual info
+  pinned_facts?: string[];  // Always-active critical facts
 }

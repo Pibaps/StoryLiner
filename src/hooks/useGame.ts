@@ -3,10 +3,12 @@ import type { SaveFile, Turn, PowerupType } from '../types/gameState';
 import type { LLMResponse } from '../types/llm';
 import { createNewSaveFile } from '../utils/gameInitializer';
 import { getStoryById } from '../config/stories/index';
-import { applyGameStateUpdates } from '../utils/gameStateUpdater';
+import { applyGameStateUpdates, applyGameStateUpdatesWithMemory } from '../utils/gameStateUpdater';
 import { buildLLMRequest } from '../utils/llmRequestBuilder';
 import { saveToLocalStorage, loadFromLocalStorage } from '../utils/saveManager';
-import { callLLMAPIWithRetry } from '../services/apiService';  
+import { callLLMAPIWithRetry } from '../services/apiService';
+import { ActionValidator } from '../utils/actionValidator';
+import { detectContradictions, validateStateConsistency, logContradictionResults } from '../utils/llmValidation';  
 
 export function useGame() {
   const [saveFile, setSaveFile] = useState<SaveFile | null>(null);
@@ -52,8 +54,29 @@ export function useGame() {
       setOutOfGameMessage(null);
 
       try {
+        // Validate player action before LLM call
+        const validationResult = ActionValidator.validate(
+          playerInput,
+          saveFile.game_state_current
+        );
+
+        if (!validationResult.valid) {
+          setError(validationResult.reason || 'Action invalide');
+          setLoading(false);
+          return;
+        }
+
+        // Check for out-of-game requests
+        if (ActionValidator.isOutOfGame(playerInput)) {
+          setOutOfGameMessage(
+            "Ce jeu est centré sur l'histoire. Merci de continuer dans le cadre de la fiction."
+          );
+          setLoading(false);
+          return;
+        }
+
         const storyConfig = getStoryById(saveFile.game_state_current.core.theme);
-        // Build LLM request
+        // Build LLM request (now includes memory context and world info)
         const llmRequest = buildLLMRequest(
           saveFile.game_state_current,
           playerInput,
@@ -92,24 +115,35 @@ export function useGame() {
           return;
         }
 
-        // Apply updates
-        const newGameState = applyGameStateUpdates(
+        // Detect contradictions in LLM response
+        const contradictionResult = detectContradictions(
           saveFile.game_state_current,
           llmResponse.game_state_updates
         );
 
-        // Check if game is over
-        if (llmResponse.flags.is_game_over || llmResponse.game_state_updates.story.ending) {
-          newGameState.core.status = 'finished';
+        if (contradictionResult.hasContradictions) {
+          logContradictionResults(contradictionResult);
+          
+          // Log contradictions to debug
+          const timestamp = new Date().toISOString();
+          const errorLog = `[${timestamp}] Contradictions on turn ${saveFile.game_state_current.core.turn_index}: ${contradictionResult.contradictions.join('; ')}`;
+          
+          const newSaveFile: SaveFile = {
+            ...saveFile,
+            debug: {
+              ...saveFile.debug,
+              error_logs: [...saveFile.debug.error_logs, errorLog],
+            },
+          };
+          
+          setSaveFile(newSaveFile);
+          saveToLocalStorage(newSaveFile);
         }
 
-        // NOTE v0.4.1: Extension logic moved entirely to worker.js for single LLM call per turn
-        // Dead-end detection and extension are now handled server-side only
-
-        // Create new turn
-        const newTurn: Turn = {
-          id: `turn_${newGameState.core.turn_index}_${Date.now()}`,
-          index: newGameState.core.turn_index,
+        // Create preliminary turn (needed for memory update)
+        const preliminaryTurn: Turn = {
+          id: `turn_${saveFile.game_state_current.core.turn_index + 1}_${Date.now()}`,
+          index: saveFile.game_state_current.core.turn_index + 1,
           timestamp: new Date().toISOString(),
           turn_type: llmResponse.flags.is_game_over ? 'ending' : 'player',
           player_input: playerInput,
@@ -123,6 +157,39 @@ export function useGame() {
               ending_type: llmResponse.flags.ending_type as any,
             },
           },
+          game_state_after: saveFile.game_state_current, // Temporary
+        };
+
+        // Apply updates WITH memory compression
+        const newGameState = applyGameStateUpdatesWithMemory(
+          saveFile.game_state_current,
+          llmResponse.game_state_updates,
+          preliminaryTurn,
+          saveFile.timeline
+        );
+
+        // Check if game is over
+        if (llmResponse.flags.is_game_over || llmResponse.game_state_updates.story.ending) {
+          newGameState.core.status = 'finished';
+        }
+
+        // Validate state consistency
+        const inconsistencies = validateStateConsistency(newGameState);
+        if (inconsistencies.length > 0) {
+          console.warn('⚠️ [State Inconsistencies]', inconsistencies);
+          
+          const timestamp = new Date().toISOString();
+          const errorLog = `[${timestamp}] State inconsistencies: ${inconsistencies.join('; ')}`;
+          
+          saveFile.debug.error_logs.push(errorLog);
+        }
+
+        // NOTE v0.4.1: Extension logic moved entirely to worker.js for single LLM call per turn
+        // Dead-end detection and extension are now handled server-side only
+
+        // Create final turn with updated state
+        const newTurn: Turn = {
+          ...preliminaryTurn,
           game_state_after: newGameState,
         };
 

@@ -1,5 +1,6 @@
 import type { GameState, Turn, SaveFile, NPC } from '../types/gameState';
 import type { StoryConfig } from '../types/storyConfig';
+import { MemoryManager } from './memoryManager';
 import defaultStory from '../config/defaultStory.json';
 // import { getStoryById } from '../config/stories/index';
 
@@ -92,6 +93,7 @@ export function initializeNewGame(config?: StoryConfig): GameState {
         estimated_remaining_length: cfg.meta.recommended_length,
         debug_mode: false,
       },
+      memory: MemoryManager.initialize(cfg.pinned_facts),
     };
   }
 
@@ -191,6 +193,7 @@ export function initializeNewGame(config?: StoryConfig): GameState {
       estimated_remaining_length: 'short',
       debug_mode: false,
     },
+    memory: MemoryManager.createEmpty(),
   };
 }
 

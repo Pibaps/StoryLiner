@@ -95,6 +95,25 @@ export interface GameStateCore {
   status: GameStatus;
 }
 
+// ============================================================================
+// MEMORY SYSTEM
+// ============================================================================
+
+export interface MemoryEntry {
+  id: string;
+  turn_range: { start: number; end: number };
+  summary: string;
+  importance: 'low' | 'medium' | 'high';
+  created_at_turn: number;
+}
+
+export interface MemoryBank {
+  short_term: MemoryEntry[];  // Last 5 turns detailed
+  mid_term: MemoryEntry[];    // Summarized chunks (5-turn summaries)
+  long_term: MemoryEntry[];   // High-importance events only
+  pinned_facts: string[];     // Critical info that must never be forgotten
+}
+
 export interface GameState {
   core: GameStateCore;
   player: Player;
@@ -102,6 +121,7 @@ export interface GameState {
   npcs: Record<string, NPC>;
   story: Story;
   meta: Meta;
+  memory: MemoryBank;
 }
 
 // ============================================================================

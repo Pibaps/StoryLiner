@@ -1,8 +1,11 @@
 import type { GameState } from '../types/gameState';
 import type { GameStateUpdates } from '../types/llm';
+import type { Turn } from '../types/gameState';
+import { MemoryManager } from './memoryManager';
 
 /**
  * Apply LLM response updates to the game state
+ * Note: Memory is NOT updated here - use applyGameStateUpdatesWithMemory instead
  */
 export function applyGameStateUpdates(
   currentState: GameState,
@@ -203,5 +206,28 @@ export function applyGameStateUpdates(
   // Increment turn index
   newState.core.turn_index += 1;
 
+  return newState;
+}
+
+/**
+ * Apply game state updates AND update memory bank
+ * This is the recommended method for processing LLM responses
+ */
+export function applyGameStateUpdatesWithMemory(
+  currentState: GameState,
+  updates: GameStateUpdates,
+  newTurn: Turn,
+  allTurns: Turn[]
+): GameState {
+  // Apply regular state updates first
+  let newState = applyGameStateUpdates(currentState, updates);
+  
+  // Update memory bank with new turn
+  newState.memory = MemoryManager.update(
+    currentState.memory,
+    newTurn,
+    allTurns
+  );
+  
   return newState;
 }

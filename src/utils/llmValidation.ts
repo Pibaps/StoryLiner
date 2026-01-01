@@ -185,3 +185,151 @@ export function logLLMValidationError(error: unknown): void {
     console.error('🔴 [LLM Validation Error]', error);
   }
 }
+
+// ============================================================================
+// CONTRADICTION DETECTION
+// ============================================================================
+
+import type { GameState } from '../types/gameState';
+import type { GameStateUpdates } from '../types/llm';
+
+export interface ContradictionResult {
+  hasContradictions: boolean;
+  contradictions: string[];
+  warnings: string[];
+}
+
+/**
+ * Detect contradictions between game state updates and current state
+ * Inspired by narrative coherence checks in Story2Game
+ */
+export function detectContradictions(
+  currentState: GameState,
+  updates: GameStateUpdates
+): ContradictionResult {
+  const contradictions: string[] = [];
+  const warnings: string[] = [];
+
+  // Check inventory contradictions
+  if (updates.player.inventory_remove_ids.length > 0) {
+    const currentInventoryIds = currentState.player.inventory.map(i => i.id);
+    updates.player.inventory_remove_ids.forEach(id => {
+      if (!currentInventoryIds.includes(id)) {
+        contradictions.push(
+          `Tentative de retirer l'objet "${id}" qui n'est pas dans l'inventaire`
+        );
+      }
+    });
+  }
+
+  // Check NPC contradictions
+  updates.npcs.updates.forEach(npcUpdate => {
+    const existingNPC = currentState.npcs[npcUpdate.npc_id];
+    
+    if (!existingNPC) {
+      warnings.push(
+        `Mise à jour du NPC "${npcUpdate.npc_id}" qui n'existe pas encore`
+      );
+      return;
+    }
+
+    // Check if trying to interact with dead NPC
+    if (existingNPC.alive === false && npcUpdate.attitude !== null) {
+      contradictions.push(
+        `Tentative de modifier l'attitude de ${existingNPC.name} qui est mort`
+      );
+    }
+
+    // Check if making dead NPC speak or move
+    if (existingNPC.alive === false && npcUpdate.present_location_id !== null) {
+      contradictions.push(
+        `Tentative de déplacer ${existingNPC.name} qui est mort`
+      );
+    }
+  });
+
+  // Check location contradictions
+  if (updates.world.location_change_to !== null) {
+    const targetLocationExists = currentState.world.locations[updates.world.location_change_to];
+    if (!targetLocationExists) {
+      contradictions.push(
+        `Tentative de se rendre au lieu "${updates.world.location_change_to}" qui n'existe pas`
+      );
+    }
+  }
+
+  // Check trait contradictions (e.g., adding and removing same trait)
+  const traitIntersection = updates.player.traits_add.filter(t =>
+    updates.player.traits_remove.includes(t)
+  );
+  if (traitIntersection.length > 0) {
+    contradictions.push(
+      `Traits à la fois ajoutés et retirés : ${traitIntersection.join(', ')}`
+    );
+  }
+
+  // Check flag contradictions
+  const flagIntersection = updates.world.global_flags_set_true.filter(f =>
+    updates.world.global_flags_set_false.includes(f)
+  );
+  if (flagIntersection.length > 0) {
+    contradictions.push(
+      `Flags globaux à la fois activés et désactivés : ${flagIntersection.join(', ')}`
+    );
+  }
+
+  return {
+    hasContradictions: contradictions.length > 0,
+    contradictions,
+    warnings,
+  };
+}
+
+/**
+ * Validate state consistency after applying updates
+ * Returns list of inconsistencies found
+ */
+export function validateStateConsistency(state: GameState): string[] {
+  const inconsistencies: string[] = [];
+
+  // Check if player is in a valid location
+  if (!state.world.locations[state.world.current_location_id]) {
+    inconsistencies.push(
+      `Le joueur se trouve dans un lieu invalide : "${state.world.current_location_id}"`
+    );
+  }
+
+  // Check if all NPCs are in valid locations (or null)
+  Object.entries(state.npcs).forEach(([npcId, npc]) => {
+    if (npc.present_location_id !== null && !state.world.locations[npc.present_location_id]) {
+      inconsistencies.push(
+        `${npc.name} se trouve dans un lieu invalide : "${npc.present_location_id}"`
+      );
+    }
+  });
+
+  // Check if inventory items have valid IDs
+  const inventoryIds = state.player.inventory.map(i => i.id);
+  const duplicateIds = inventoryIds.filter((id, index) => inventoryIds.indexOf(id) !== index);
+  if (duplicateIds.length > 0) {
+    inconsistencies.push(
+      `Objets en double dans l'inventaire : ${duplicateIds.join(', ')}`
+    );
+  }
+
+  return inconsistencies;
+}
+
+/**
+ * Log contradiction detection results
+ */
+export function logContradictionResults(result: ContradictionResult): void {
+  if (typeof window !== 'undefined') {
+    if (result.contradictions.length > 0) {
+      console.error('🔴 [Contradictions Détectées]', result.contradictions);
+    }
+    if (result.warnings.length > 0) {
+      console.warn('⚠️ [Avertissements]', result.warnings);
+    }
+  }
+}
