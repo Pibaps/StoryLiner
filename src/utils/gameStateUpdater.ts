@@ -223,8 +223,10 @@ export function applyGameStateUpdatesWithMemory(
   let newState = applyGameStateUpdates(currentState, updates);
   
   // Update memory bank with new turn
+  // Safely initialize memory if it doesn't exist (e.g., old saves)
+  const memoryToUpdate = currentState.memory || MemoryManager.createEmpty();
   newState.memory = MemoryManager.update(
-    currentState.memory,
+    memoryToUpdate,
     newTurn,
     allTurns
   );

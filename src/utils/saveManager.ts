@@ -1,8 +1,29 @@
 import type { SaveFile } from '../types/gameState';
+import { MemoryManager } from './memoryManager';
 
 const STORAGE_KEY_LEGACY = 'storygame_autosave';
 const STORAGE_PREFIX = 'storyliner_save_';
 const STORAGE_CURRENT = 'storyliner_current_story';
+
+/**
+ * Migrate old save files to new format
+ * Adds memory system for old saves that don't have it
+ */
+function migrateSaveFile(save: SaveFile): SaveFile {
+  // Initialize memory if it doesn't exist (backward compatibility for v0.4 and earlier)
+  if (!save.game_state_current.memory) {
+    save.game_state_current.memory = MemoryManager.createEmpty();
+  }
+
+  // Also migrate all historical game states in timeline
+  save.timeline.forEach(turn => {
+    if (!turn.game_state_after.memory) {
+      turn.game_state_after.memory = MemoryManager.createEmpty();
+    }
+  });
+
+  return save;
+}
 
 function storyKey(storyId: string): string {
   return `${STORAGE_PREFIX}${storyId}`;
@@ -41,7 +62,10 @@ export function loadFromLocalStorage(): SaveFile | null {
     const current = getCurrentStoryId();
     if (current) {
       const s = localStorage.getItem(storyKey(current));
-      if (s) return JSON.parse(s) as SaveFile;
+      if (s) {
+        const save = JSON.parse(s) as SaveFile;
+        return migrateSaveFile(save);
+      }
     }
     // Fallback to legacy single-save key
     const legacy = localStorage.getItem(STORAGE_KEY_LEGACY);
@@ -52,7 +76,7 @@ export function loadFromLocalStorage(): SaveFile | null {
       localStorage.setItem(storyKey(storyId), legacy);
       setCurrentStoryId(storyId);
       localStorage.removeItem(STORAGE_KEY_LEGACY);
-      return save;
+      return migrateSaveFile(save);
     }
     return null;
   } catch (error) {
@@ -84,7 +108,7 @@ export function hasSavedGameForStory(storyId: string): boolean {
 
 export function loadSaveForStory(storyId: string): SaveFile | null {
   const s = localStorage.getItem(storyKey(storyId));
-  return s ? (JSON.parse(s) as SaveFile) : null;
+  return s ? migrateSaveFile(JSON.parse(s) as SaveFile) : null;
 }
 
 export function listSavedStoryIds(): string[] {

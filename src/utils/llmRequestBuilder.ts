@@ -166,16 +166,20 @@ export function buildLLMRequest(
     .filter((summary): summary is string => !!summary);
 
   // Generate memory context from MemoryBank
-  const memoryContext = MemoryManager.generateContext(gameState.memory);
+  // Safely handle cases where gameState.memory might not exist (e.g., old saves)
+  const memoryContext = gameState.memory 
+    ? MemoryManager.generateContext(gameState.memory)
+    : [];
 
   // Activate world info based on context (player input + narrative summary)
   const contextForWorldInfo = `${playerInput} ${narrativeSummary}`;
   const worldInfoActive = activateWorldInfo(storyConfig?.world_info, contextForWorldInfo);
 
   // Get pinned facts (from both config and game state)
+  // Safely handle cases where gameState.memory might not exist (e.g., old saves)
   const pinnedFacts = [
     ...(storyConfig?.pinned_facts ?? []),
-    ...gameState.memory.pinned_facts,
+    ...(gameState.memory?.pinned_facts ?? []),
   ];
 
   return {

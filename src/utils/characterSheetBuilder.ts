@@ -270,9 +270,10 @@ function buildSituationSection(
   });
 
   // Pinned Facts (critical information that must never be forgotten)
+  // Safely handle cases where gameState.memory might not exist (e.g., old saves)
   const allPinnedFacts = [
     ...(config?.pinned_facts || []),
-    ...(gameState.memory.pinned_facts || []),
+    ...(gameState.memory?.pinned_facts || []),
   ];
   
   if (allPinnedFacts.length > 0) {
