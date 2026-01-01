@@ -27,12 +27,17 @@ export interface ValidationResult {
 // ACTION PATTERNS
 // ============================================================================
 
+// Articles et mots vides français qui ne sont pas des noms
+const EMPTY_WORDS = /^(un|une|des|le|la|les|l'|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|votre|leur|celui|celle|ceux|celles|ce|cette|cet|ces|et|ou|mais|donc|car|où|qui|que|qu'|quoi|dont|lequel|auquel|duquel)$/i;
+
 const ACTION_PATTERNS = {
   // Item usage: "utiliser X", "prendre X", "montrer X", etc.
+  // More defensive: capture the word after articles
   ITEM_USE: /\b(utilis|prend|prendr|montr|donn|pos|rang|cherch|inspect|examin)\w*\s+(?:le|la|l'|les|mon|ma|mes|un|une|des)?\s*(\w+)/i,
   
   // NPC interaction: "parler à X", "demander à X", "attaquer X", etc.
-  NPC_INTERACT: /\b(parl|demand|interrog|attaqu|frappe|aid|suiv|rejoin|contact|appel)\w*\s+(?:à|avec|le|la)?\s*(\w+)/i,
+  // More defensive: capture what comes after articles and ignore common verbs
+  NPC_INTERACT: /\b(parl|demand|interrog|attaqu|frappe|aid|suiv|rejoin|contact|appel)\w*\s+(?:à|avec|le|la|les?)?\s+(\w+)/i,
   
   // Movement: "aller à X", "se rendre à X", "partir vers X", etc.
   MOVEMENT: /\b(all|retourn|part|rend|dirig|courn?)\w*\s+(?:à|vers|au|en|dans|chez)?\s*(?:le|la|l')?\s*(\w+)/i,
@@ -83,7 +88,13 @@ function validateNPCInteraction(action: string, state: GameState): ValidationRes
     return { valid: true }; // No NPC interaction detected
   }
   
-  const npcName = match[2].toLowerCase();
+  let npcName = match[2].toLowerCase();
+  
+  // Skip validation if it's just an article or empty word (e.g., "une" in "appelle une source")
+  if (EMPTY_WORDS.test(npcName)) {
+    return { valid: true }; // Not an actual NPC reference
+  }
+  
   const npcs = Object.values(state.npcs);
   
   // Find NPC by name

@@ -20,10 +20,10 @@ const GEMINI_MODELS = [
  * Tous les modèles stables de La Plateforme Mistral
  */
 const MISTRAL_MODELS = [
-  'mistral-small-3.2-24b-instruct',  // Meilleur rapport qualité/vitesse
+  'mistral-small-latest',            // Meilleur modèle small (stable)
   'devstral-small-2505',             // Modèle développement optimisé
-  'ministral-3b',                    // Très rapide
-  'codestral',                       // Optimisé pour code
+  'ministral-3b-latest',             // Très rapide
+  'codestral-latest',                // Optimisé pour code
 ];
 
 /**
@@ -48,8 +48,8 @@ async function callGemini(request, apiKey, modelName = 'gemini-2.5-flash-lite') 
         generationConfig: {
           temperature: 0.8,
           maxOutputTokens: 2048,
-          // Native JSON mode - guarantees valid JSON output
-          response_mime_type: 'application/json',
+          // Note: response_mime_type removed - not supported by all Gemini models
+          // Rely on prompt instructions for JSON output
         },
       }),
     }
@@ -181,20 +181,69 @@ function buildSystemPrompt(request) {
   
   const guardrails = `Tu es un moteur de jeu narratif interactif. Tu dois répondre UNIQUEMENT avec un objet JSON valide au format LLMResponse.
 
+⚠️ SCHÉMA JSON STRICT - RESPECTE EXACTEMENT CES RÈGLES :
+
+ENUMS REQUIS (valeurs EXACTES, pas de traduction, pas de variations) :
+- importance: DOIT être "main", "side" ou "background"
+- progress_stage: DOIT être "beginning", "middle", "climax" ou "resolution"
+- alive: DOIT être true ou false (booléen)
+- ending_type: DOIT être "victory", "failure", "bittersweet", "open_ended" ou "sacrifice"
+
+TYPES DE CHAMPS (sois précis) :
+- reputation_profile_updates.perceived_by_npcs: Objet avec STRING VALUES uniquement
+  CORRECT: { "npc_01": "méfiant", "npc_02": "neutre" }
+  INCORRECT: { "npc_01": { "value": "méfiant" } }
+- Tous les champs "add" et "remove" doivent être des TABLEAUX de chaînes
+- Les champs booléens doivent être true/false, jamais null ou des chaînes
+
 RÈGLES IMPORTANTES :
 - Ton ton doit être ${request.context.rules.tone}
 - Narration à la ${request.context.rules.narration_style.person}e personne
 - Maximum ${request.context.rules.narration_style.max_paragraphs} paragraphes
 - Tour actuel: ${currentTurn}/${maxTurns}${endGamePressure}
 - À LA FIN DE CHAQUE TOUR, INCLUE AU MOINS UNE RÉACTION D'UN PNJ, UN ÉVÉNEMENT OU UNE CONSÉQUENCE QUI POUSSE LE JOUEUR À AGIR ; NE JAMAIS TERMINER UNIQUEMENT PAR UNE ACTION DU JOUEUR NI UTILISER LA PHRASE DIRECTE « QUE FAITES-VOUS ? »
+- ${request.context.system_policies.deny_out_of_game_requests ? 'Refuser les demandes hors-jeu avec out_of_game_violation: true' : ''}${previousSummariesList}
+
+⚠️ COHÉRENCE NARRATIVE CRITIQUE (respecte l'état du monde) :
+
+1. INTERPRÉTER L'ACTION DU JOUEUR :
+   - Interprète généreusement ce que le joueur veut faire, même si ce n'est pas écrit mot-à-mot
+   - Si le joueur écrit "je propose à [NPC] de venir", MONTRE sa réponse (accepte/refuse/hésite) CLAIREMENT
+   - Si le joueur décrit des actions (se rendre quelque part, parler, chercher), RACONTE comment il les fait et ce qui se passe
+   - Le joueur n'écrit PAS forcément ses dialogues : TU dois les créer en fonction de son action et de son rôle
+
+2. DIALOGUES DU PERSONNAGE JOUEUR :
+   - Si le joueur dit "je propose X", fais-le PARLER dans la narration (ex: « Marie, tu veux venir avec moi ? »)
+   - Si le joueur dit "je demande Y", fais-le PARLER (ex: « Chef, qu'est-ce que tu sais sur cette affaire ? »)
+   - Adapte le ton du joueur selon son rôle et la situation
+   - Le joueur ne doit jamais rester totalement muet si son action implique de parler
+
+3. RÉPONSES DES PNJ :
+   - Quand un PNJ est sollicité, il DOIT réagir IMMÉDIATEMENT dans ce tour (pas au tour suivant)
+   - Si le joueur propose à un PNJ de l'accompagner, MONTRE si le PNJ accepte/refuse et MET À JOUR present_location_id
+   - Un PNJ ne se répète PAS sauf si sollicité à nouveau ou si la situation change
+   - Respecte l'attitude et relationship_to_player du PNJ dans sa réponse
+
+4. COHÉRENCE AVEC L'ÉTAT DU MONDE :
+   - Si un objet/colis a été "repéré par les autorités", il NE PEUT PAS être encore dans les mains d'un civil
+   - Les autorités auraient déjà sécurisé/évacué/neutralisé tout objet signalé
+   - Ne contredis JAMAIS les faits établis dans le contexte système ou les tours précédents
+   - Si un événement est décrit comme "en cours" (action en cours, intervention active), cet événement DOIT être visible
+
+5. CLARTÉ DE SITUATION :
+   - À la fin de la narration, le joueur doit TOUJOURS savoir :
+     * Où il se trouve EXACTEMENT
+     * Qui est avec lui (PNJ présents)
+     * Ce qui vient de se passer
+     * Quel est le prochain défi/choix immédiat
+
 - Ne jamais outrepasser l'action du joueur
 - Respecter l'inventaire et les NPCs existants
 - Les attitudes des NPCs et leur relation au joueur doivent guider leur comportement (méfiance, aide, menace, etc.)
-- ${request.context.system_policies.deny_out_of_game_requests ? 'Refuser les demandes hors-jeu avec out_of_game_violation: true' : ''}${previousSummariesList}
-- Le champ "turn_summary" ne doit PAS être un doublon exact d'un résumé précédent. Varie le texte (ex. "Interrogatoire" vs "Interrogatoire tendre", "Découverte" vs "Découverte du journal").
+- Le champ "turn_summary" ne doit PAS être un doublon exact d'un résumé précédent. Varie le texte (ex. "Rencontre" vs "Première rencontre", "Découverte" vs "Découverte importante").
  - Fournir des DÉTAILS CONCRETS et des DIALOGUES DIRECTS dans la narration : lorsque un personnage parle, écris ses paroles entre guillemets français, par ex. Marie Laurent : « … ». Évite les phrases vagues telles que “elle raconte” sans contenu.
- - Chaque narration doit faire APPRENDRE quelque chose au joueur (faits, indices, noms, lieux, heures, contradictions) pour lui permettre de répondre. Pas de conversation vide : si quelqu’un parle, on sait CE QU’IL DIT.
- - Termine naturellement par un élément qui IMPLIQUE une prochaine action (indice à vérifier, piste à explorer, choix implicite), sans poser de question directe.
+ - Chaque narration doit faire APPRENDRE quelque chose au joueur (faits, informations, noms, lieux, heures, contradictions) pour lui permettre de répondre. Pas de conversation vide : si quelqu'un parle, on sait CE QU'IL DIT.
+ - Termine naturellement par un élément qui IMPLIQUE une prochaine action (élément à vérifier, piste à explorer, choix implicite), sans poser de question directe.
 
 FORMAT DE RÉPONSE JSON (exemple complet) :
 {
@@ -202,7 +251,7 @@ FORMAT DE RÉPONSE JSON (exemple complet) :
   "turn_summary": "résumé court (1-2 mots)",
   "game_state_updates": {
     "player": { 
-      "inventory_add": [{ "id": "item_key", "label": "Clé mystérieuse", "tags": ["key"], "important": true }], 
+      "inventory_add": [{ "id": "item_001", "label": "Objet important", "tags": ["quest"], "important": true }], 
       "inventory_remove_ids": [], 
       "traits_add": [], 
       "traits_remove": [], 
@@ -218,16 +267,22 @@ FORMAT DE RÉPONSE JSON (exemple complet) :
     },
     "npcs": { 
       "updates": [
-        { "npc_id": "inspecteur_durand", "attitude": "coopératif", "relationship_to_player": "allié", "alive": true, "present_location_id": "bureau", "tags_add": [], "tags_remove": [] }
+        { "npc_id": "npc_ally_01", "attitude": "coopératif", "relationship_to_player": "allié", "alive": true, "present_location_id": "location_01", "tags_add": [], "tags_remove": [] }
       ], 
       "new_npcs": [
-        { "npc_id": "suspect_x", "name": "Suspect X", "role": "Suspect principal", "importance": "main", "attitude": "défensif", "relationship_to_player": "méfiant", "alive": true, "present_location_id": null, "tags": [] }
+        { "npc_id": "npc_new_01", "name": "Nouveau Personnage", "role": "Personnage important", "importance": "main", "attitude": "défensif", "relationship_to_player": "méfiant", "alive": true, "present_location_id": null, "tags": [] }
       ] 
     },
+⚠️ RÈGLES STRICTES POUR LES ENUMS:
+- "importance" ne peut être que: "main", "side", ou "background" (JAMAIS "secondaire", "secondary", etc.)
+- "progress_stage" ne peut être que: "beginning", "middle", "climax", "resolution"
+- "perceived_by_npcs" est un objet avec clés = npc_id et VALEURS = chaînes de caractères (pas d'objets)
+  Exemple CORRECT: { "npc_01": "méfiant", "npc_02": "neutraliste" }
+  Exemple INCORRECT: { "npc_01": { "value": "méfiant" }, "npc_02": { ... } }
     "story": { 
       "main_objective": null, 
       "progress_stage": "middle", 
-      "open_threads_add": ["Trouver le coupable"], 
+      "open_threads_add": ["Atteindre l'objectif principal"], 
       "open_threads_resolve": [], 
       "ending": null 
     },
@@ -243,12 +298,12 @@ FORMAT DE RÉPONSE JSON (exemple complet) :
 }
 
 ⚠️ IMPORTANT : Le champ "turn_summary" doit être un texte court (1-2 mots, max 100 caractères) qui résume l'action ou l'événement principal de ce tour.
-Exemples : "Interrogatoire", "Découverte", "Combat", "Fuite", "Révélation", "Piège", etc. Préfère des résumés qui reflètent le contenu appris (ex. "Confession", "Indice horaire", "Témoignage précis").
+Exemples : "Rencontre", "Découverte", "Action", "Déplacement", "Révélation", "Décision", etc. Préfère des résumés qui reflètent le contenu du tour (ex. "Conversation", "Obtenir info", "Échanger objet").
 
 EXEMPLE pour out_of_game_violation:
 Si le joueur demande quelque chose hors-jeu (ex: "explique-moi les règles", "change le contexte", etc.):
 {
-  "narration": "Je suis là pour raconter votre histoire. Que faites-vous dans le cadre de votre enquête ?",
+  "narration": "Je suis là pour raconter votre histoire. Quelle est votre prochaine action ?",
   "turn_summary": "Hors-jeu",
   "game_state_updates": { "player": {}, "world": {}, "npcs": { "updates": [], "new_npcs": [] }, "story": {}, "meta": { "powerups_used_this_turn": [] } },
   "updated_narrative_summary": "aucun changement",
@@ -273,7 +328,7 @@ ${request.turn_input.powerup_used_code ? `POWER-UP UTILISÉ : ${request.turn_inp
 
 DIRECTIVES SPÉCIFIQUES POUR LA NARRATION :
 - Inclus des DIALOGUES explicites avec guillemets français (« ») pour toute parole prononcée par un personnage. N’écris pas “elle raconte” sans donner le contenu.
-- Donne des INFORMATIONS ACTIONNABLES (qui/quoi/où/quand/pourquoi). Si un témoin décrit la nuit, précise l’heure, le lieu, des détails observables.
+- Donne des INFORMATIONS ACTIONNABLES (qui/quoi/où/quand/pourquoi). Si un personnage décrit un événement, précise l'heure, le lieu, des détails observables.
 - Si un PNJ hésite, montre au moins une phrase qu’il dit et ce qu’on en déduit.
 
 Réponds avec un JSON valide selon le format LLMResponse.`;
@@ -352,6 +407,66 @@ function parseAndCleanLLMResponse(text) {
   if (typeof flags.is_climax !== 'boolean') flags.is_climax = false;
   if (flags.ending_type === undefined) flags.ending_type = null;
   if (typeof flags.out_of_game_violation !== 'boolean') flags.out_of_game_violation = false;
+  
+  // ============================================================================
+  // AUTO-FIX COMMON LLM MISTAKES
+  // ============================================================================
+  
+  // Fix invalid importance values: convert French/alternate versions to valid enum
+  if (parsed.game_state_updates?.npcs?.new_npcs) {
+    parsed.game_state_updates.npcs.new_npcs.forEach(npc => {
+      if (npc.importance) {
+        const importanceLower = String(npc.importance).toLowerCase().trim();
+        if (importanceLower === 'secondaire' || importanceLower === 'secondary' || importanceLower === 'minor') {
+          npc.importance = 'side';
+        } else if (importanceLower === 'principal' || importanceLower === 'primary' || importanceLower === 'main') {
+          npc.importance = 'main';
+        } else if (importanceLower === 'arrière-plan' || importanceLower === 'background') {
+          npc.importance = 'background';
+        }
+        // If still invalid, default to 'side'
+        if (!['main', 'side', 'background'].includes(npc.importance)) {
+          console.warn(`⚠️ Invalid importance "${npc.importance}" for NPC ${npc.name}, defaulting to "side"`);
+          npc.importance = 'side';
+        }
+      }
+    });
+  }
+  
+  // Fix perceived_by_npcs: convert objects to strings
+  const perceivedByNpcs = parsed.game_state_updates?.player?.reputation_profile_updates?.perceived_by_npcs;
+  if (perceivedByNpcs && typeof perceivedByNpcs === 'object') {
+    Object.keys(perceivedByNpcs).forEach(npcId => {
+      const value = perceivedByNpcs[npcId];
+      // If value is an object, extract a string representation
+      if (typeof value === 'object' && value !== null) {
+        if (value.value && typeof value.value === 'string') {
+          perceivedByNpcs[npcId] = value.value;
+        } else if (value.perception && typeof value.perception === 'string') {
+          perceivedByNpcs[npcId] = value.perception;
+        } else {
+          perceivedByNpcs[npcId] = JSON.stringify(value);
+          console.warn(`⚠️ Converted nested object to string for perceived_by_npcs.${npcId}`);
+        }
+      } else if (typeof value !== 'string') {
+        perceivedByNpcs[npcId] = String(value || '');
+      }
+    });
+  }
+  
+  // Fix progress_stage: convert French/alternate versions to valid enum
+  if (parsed.game_state_updates?.story?.progress_stage) {
+    const stageLower = String(parsed.game_state_updates.story.progress_stage).toLowerCase().trim();
+    if (stageLower === 'début' || stageLower === 'commencement' || stageLower === 'exposition') {
+      parsed.game_state_updates.story.progress_stage = 'beginning';
+    } else if (stageLower === 'milieu' || stageLower === 'développement' || stageLower === 'mid') {
+      parsed.game_state_updates.story.progress_stage = 'middle';
+    } else if (stageLower === 'climax' || stageLower === 'apogée' || stageLower === 'peak') {
+      parsed.game_state_updates.story.progress_stage = 'climax';
+    } else if (stageLower === 'résolution' || stageLower === 'dénouement' || stageLower === 'conclusion') {
+      parsed.game_state_updates.story.progress_stage = 'resolution';
+    }
+  }
   
   return parsed;
 }
@@ -493,9 +608,24 @@ export default {
             last_sentence: response.narration?.split(/[\.\?\!]+/).filter(Boolean).pop()?.trim(),
             player_input: playerInput
           }));
-          const extensionInstruction = `${playerInput} — Extension: ajoute la réaction d'un PNJ ou un événement concret en conséquence, sans poser directement de question au joueur; termine par un élément qui incite le joueur à agir (ex: une information nouvelle, un choix implicite).`;
+          
+          // Instead of re-running the full LLM request, ask for a SHORT continuation only
+          const extensionInstruction = `CONTEXTE: La narration suivante manque de réaction ou d'événement en conséquence:
+
+"${response.narration}"
+
+INSTRUCTION: Ajoute UN SEUL paragraphe de continuation (50-100 mots max) qui montre:
+- La réaction d'un PNJ présent (dialogue avec guillemets), OU
+- Un événement concret qui se produit en conséquence de l'action du joueur, OU
+- Une information nouvelle qui oriente le joueur vers une prochaine action
+
+NE RECOMMENCE PAS la narration depuis le début. Écris UNIQUEMENT la suite directe.`;
+          
           const extensionRequest = Object.assign({}, llmRequest, {
-            turn_input: { player_input: extensionInstruction, powerup_used_code: llmRequest.turn_input.powerup_used_code },
+            turn_input: { 
+              player_input: extensionInstruction, 
+              powerup_used_code: null 
+            },
           });
 
           let extensionResponse;
@@ -514,8 +644,22 @@ export default {
             console.log('✅ Extension appliquée:', JSON.stringify({
               extension_preview: extensionResponse.narration?.substring(0, 100) + '...'
             }));
-            // Append extended narration
-            response.narration = response.narration.trim() + '\n\n' + extensionResponse.narration.trim();
+            
+            // Check if extension is a full re-narration (starts similarly to original)
+            const originalStart = response.narration.trim().substring(0, 50).toLowerCase();
+            const extensionStart = extensionResponse.narration.trim().substring(0, 50).toLowerCase();
+            
+            // If extension starts like the original, it's a duplicate - replace instead of append
+            const isDuplicate = extensionStart.startsWith(originalStart.substring(0, 20)) || 
+                                originalStart.startsWith(extensionStart.substring(0, 20));
+            
+            if (isDuplicate) {
+              console.warn('⚠️ Extension detected as duplicate narration - using extension only');
+              response.narration = extensionResponse.narration.trim();
+            } else {
+              // Append extended narration
+              response.narration = response.narration.trim() + '\n\n' + extensionResponse.narration.trim();
+            }
 
             // Merge game_state_updates recursively
             const mergeUpdates = (base, ext) => {

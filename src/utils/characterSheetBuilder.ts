@@ -270,11 +270,11 @@ function buildSituationSection(
   });
 
   // Pinned Facts (critical information that must never be forgotten)
-  // Safely handle cases where gameState.memory might not exist (e.g., old saves)
-  const allPinnedFacts = [
-    ...(config?.pinned_facts || []),
-    ...(gameState.memory?.pinned_facts || []),
-  ];
+  // Safely handle cases where gameState.memory might not exist (e.g., old saves v0.4)
+  // Ultra-defensive: ensure both sources are arrays
+  const configPinnedFacts = config && config.pinned_facts ? config.pinned_facts : [];
+  const memoryPinnedFacts = gameState && gameState.memory && gameState.memory.pinned_facts ? gameState.memory.pinned_facts : [];
+  const allPinnedFacts = [...configPinnedFacts, ...memoryPinnedFacts];
   
   if (allPinnedFacts.length > 0) {
     lines.push({
