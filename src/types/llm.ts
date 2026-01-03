@@ -24,6 +24,7 @@ export interface GameConstraints {
   must_converge_to_ending: boolean;
   must_end_with_reaction: boolean;
   allowed_objective_change: boolean;
+  enforce_continuity: boolean;
 }
 
 export interface PlayerAgency {
@@ -41,6 +42,7 @@ export interface NPCLogic {
   use_reputation_profile: boolean;
   no_random_personality_resets: boolean;
   behavior_guided_by_relationships: boolean;
+  enforce_location_consistency: boolean;
 }
 
 export interface Rules {
@@ -94,6 +96,7 @@ export interface NPCShort {
   importance: NPCImportance;
   attitude: string;
   relationship_to_player: string;
+  location: string;
 }
 
 export interface StoryShort {

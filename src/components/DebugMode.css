@@ -1,0 +1,63 @@
+.debug-mode {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #1a1a1a;
+}
+
+.debug-banner {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+  color: white;
+  padding: 0.6rem 1rem;
+  text-align: center;
+  font-weight: bold;
+  font-size: 0.95rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  z-index: 100;
+}
+
+.debug-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.debug-game-panel {
+  width: 50%;
+  height: 100%;
+  overflow: auto;
+  background: #000;
+  border-right: 2px solid #ff6b6b;
+}
+
+.debug-console-panel {
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Ensure game fits properly in the left panel */
+.debug-game-panel > * {
+  max-width: 100%;
+  height: 100%;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+  .debug-layout {
+    flex-direction: column;
+  }
+
+  .debug-game-panel,
+  .debug-console-panel {
+    width: 100%;
+    height: 50%;
+    border-right: none;
+  }
+
+  .debug-game-panel {
+    border-bottom: 2px solid #ff6b6b;
+  }
+}

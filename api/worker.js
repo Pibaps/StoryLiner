@@ -3,27 +3,21 @@
 
 /**
  * Liste des modèles Gemini disponibles gratuitement (par ordre de préférence)
- * Tous les modèles stables et preview disponibles sur Google AI Studio
- * NOTE: gemini-2.5-flash supprimé (JSON invalide), utiliser gemini-2.5-flash-lite à la place
+ * Réduit à 3 modèles stables pour éviter les fallbacks excessifs
  */
 const GEMINI_MODELS = [
-  'gemini-2.5-flash-lite',     // Excellent rapport qualité/vitesse
-  'gemini-2.5-pro',            // Meilleur modèle Gemini
-  'gemini-3-flash-preview',    // Dernier modèle (preview)
-  'gemini-3-pro-preview',      // Pro version (preview)
-  'gemini-2.0-flash',          // Stable et rapide
-  'gemma-2-9b',                // Modèle open-weight
+  'gemini-2.5-flash',          // Meilleur rapport qualité/vitesse
+  'gemini-2.5-flash-lite',     // Très rapide, bon pour les requêtes simples
+  'gemini-2.5-pro',            // Dernier recours, plus lent mais plus précis
 ];
 
 /**
  * Liste des modèles Mistral disponibles gratuitement en free tier (par ordre de préférence)
- * Tous les modèles stables de La Plateforme Mistral
+ * Réduit à 2 modèles stables
  */
 const MISTRAL_MODELS = [
   'mistral-small-latest',            // Meilleur modèle small (stable)
-  'devstral-small-2505',             // Modèle développement optimisé
-  'ministral-3b-latest',             // Très rapide
-  'codestral-latest',                // Optimisé pour code
+  'ministral-3b-latest',             // Très rapide, fallback
 ];
 
 /**
@@ -167,149 +161,49 @@ function buildSystemPrompt(request) {
   const currentTurn = request.context.current_turn_index || 0;
   const maxTurns = request.context.max_turns_recommended || 10;
   const turnsRemaining = maxTurns - currentTurn;
+  const currentLocation = request.state_summary?.world_short?.current_location || 'inconnu';
+  
   const endGamePressure = turnsRemaining <= 3 
-    ? `\n⚠️ IMPORTANT: Il reste seulement ${turnsRemaining} tour(s). Tu DOIS résoudre les fils ouverts et conduire vers un climax puis une résolution claire (ending).`
+    ? `\n⚠️ Il reste ${turnsRemaining} tour(s). Résous les fils ouverts et conduis vers un ending.`
     : turnsRemaining <= 5
-    ? `\n⚠️ Plus de la moitié du jeu est écoulée (tour ${currentTurn}/${maxTurns}). Commence à orienter l'histoire vers son climax.`
+    ? `\n⚠️ Tour ${currentTurn}/${maxTurns}. Oriente l'histoire vers son climax.`
     : '';
   
   // Build list of previous turn summaries to avoid exact duplicates
   const previousSummaries = (request.context.previous_turn_summaries || []).map(s => s.toLowerCase().trim());
   const previousSummariesList = previousSummaries.length > 0 
-    ? `\nRésumés des tours précédents (ÉVITE les doublons exacts) : ${previousSummaries.join(', ')}`
+    ? `\nRésumés précédents (évite doublons) : ${previousSummaries.join(', ')}`
     : '';
   
-  const guardrails = `Tu es un moteur de jeu narratif interactif. Tu dois répondre UNIQUEMENT avec un objet JSON valide au format LLMResponse.
+  // Build list of existing NPCs with IDs (anti-duplication)
+  const existingNpcs = (request.state_summary?.npcs_short || [])
+    .map(npc => `- ID: ${npc.npc_id} | ${npc.name} | ${npc.location}`)
+    .join('\n');
+  const npcListSection = existingNpcs
+    ? `\n\nPNJs EXISTANTS (NE PAS RECRÉER - utilise npcs.updates si besoin):\n${existingNpcs}`
+    : '';
+  
+  const guardrails = `Tu es un moteur de jeu narratif. Réponds UNIQUEMENT en JSON valide (format LLMResponse).
 
-⚠️ SCHÉMA JSON STRICT - RESPECTE EXACTEMENT CES RÈGLES :
+=== NIVEAU CRITIQUE (NE JAMAIS VIOLER) ===
+1. LIEU : Le joueur est a "${currentLocation}". UN TOUR = UN LIEU.
+2. Si deplacement demande : termine la narration quand il ARRIVE, pas apres.
+3. NE TELEPORTE PAS le joueur ailleurs sans demande explicite.
+4. Tour ${currentTurn}/${maxTurns}.${endGamePressure}
 
-ENUMS REQUIS (valeurs EXACTES, pas de traduction, pas de variations) :
-- importance: DOIT être "main", "side" ou "background"
-- progress_stage: DOIT être "beginning", "middle", "climax" ou "resolution"
-- alive: DOIT être true ou false (booléen)
-- ending_type: DOIT être "victory", "failure", "bittersweet", "open_ended" ou "sacrifice"
+=== NIVEAU IMPORTANT ===
+- Termine chaque tour par une REACTION PNJ ou un EVENEMENT.
+- Si un PNJ est sollicite, il DOIT repondre IMMEDIATEMENT.
+- Dialogues avec guillemets francais.
+- Donne des INFORMATIONS ACTIONNABLES.
 
-TYPES DE CHAMPS (sois précis) :
-- reputation_profile_updates.perceived_by_npcs: Objet avec STRING VALUES uniquement
-  CORRECT: { "npc_01": "méfiant", "npc_02": "neutre" }
-  INCORRECT: { "npc_01": { "value": "méfiant" } }
-- Tous les champs "add" et "remove" doivent être des TABLEAUX de chaînes
-- Les champs booléens doivent être true/false, jamais null ou des chaînes
+=== ENUMS JSON ===
+- importance: "main" | "side" | "background"
+- progress_stage: "beginning" | "middle" | "climax" | "resolution"  
+- ending_type: "victory" | "failure" | "bittersweet" | "open_ended" | "sacrifice"
+- perceived_by_npcs: { "npc_id": "string" }
 
-RÈGLES IMPORTANTES :
-- Ton ton doit être ${request.context.rules.tone}
-- Narration à la ${request.context.rules.narration_style.person}e personne
-- Maximum ${request.context.rules.narration_style.max_paragraphs} paragraphes
-- Tour actuel: ${currentTurn}/${maxTurns}${endGamePressure}
-- À LA FIN DE CHAQUE TOUR, INCLUE AU MOINS UNE RÉACTION D'UN PNJ, UN ÉVÉNEMENT OU UNE CONSÉQUENCE QUI POUSSE LE JOUEUR À AGIR ; NE JAMAIS TERMINER UNIQUEMENT PAR UNE ACTION DU JOUEUR NI UTILISER LA PHRASE DIRECTE « QUE FAITES-VOUS ? »
-- ${request.context.system_policies.deny_out_of_game_requests ? 'Refuser les demandes hors-jeu avec out_of_game_violation: true' : ''}${previousSummariesList}
-
-⚠️ COHÉRENCE NARRATIVE CRITIQUE (respecte l'état du monde) :
-
-1. INTERPRÉTER L'ACTION DU JOUEUR :
-   - Interprète généreusement ce que le joueur veut faire, même si ce n'est pas écrit mot-à-mot
-   - Si le joueur écrit "je propose à [NPC] de venir", MONTRE sa réponse (accepte/refuse/hésite) CLAIREMENT
-   - Si le joueur décrit des actions (se rendre quelque part, parler, chercher), RACONTE comment il les fait et ce qui se passe
-   - Le joueur n'écrit PAS forcément ses dialogues : TU dois les créer en fonction de son action et de son rôle
-
-2. DIALOGUES DU PERSONNAGE JOUEUR :
-   - Si le joueur dit "je propose X", fais-le PARLER dans la narration (ex: « Marie, tu veux venir avec moi ? »)
-   - Si le joueur dit "je demande Y", fais-le PARLER (ex: « Chef, qu'est-ce que tu sais sur cette affaire ? »)
-   - Adapte le ton du joueur selon son rôle et la situation
-   - Le joueur ne doit jamais rester totalement muet si son action implique de parler
-
-3. RÉPONSES DES PNJ :
-   - Quand un PNJ est sollicité, il DOIT réagir IMMÉDIATEMENT dans ce tour (pas au tour suivant)
-   - Si le joueur propose à un PNJ de l'accompagner, MONTRE si le PNJ accepte/refuse et MET À JOUR present_location_id
-   - Un PNJ ne se répète PAS sauf si sollicité à nouveau ou si la situation change
-   - Respecte l'attitude et relationship_to_player du PNJ dans sa réponse
-
-4. COHÉRENCE AVEC L'ÉTAT DU MONDE :
-   - Si un objet/colis a été "repéré par les autorités", il NE PEUT PAS être encore dans les mains d'un civil
-   - Les autorités auraient déjà sécurisé/évacué/neutralisé tout objet signalé
-   - Ne contredis JAMAIS les faits établis dans le contexte système ou les tours précédents
-   - Si un événement est décrit comme "en cours" (action en cours, intervention active), cet événement DOIT être visible
-
-5. CLARTÉ DE SITUATION :
-   - À la fin de la narration, le joueur doit TOUJOURS savoir :
-     * Où il se trouve EXACTEMENT
-     * Qui est avec lui (PNJ présents)
-     * Ce qui vient de se passer
-     * Quel est le prochain défi/choix immédiat
-
-- Ne jamais outrepasser l'action du joueur
-- Respecter l'inventaire et les NPCs existants
-- Les attitudes des NPCs et leur relation au joueur doivent guider leur comportement (méfiance, aide, menace, etc.)
-- Le champ "turn_summary" ne doit PAS être un doublon exact d'un résumé précédent. Varie le texte (ex. "Rencontre" vs "Première rencontre", "Découverte" vs "Découverte importante").
- - Fournir des DÉTAILS CONCRETS et des DIALOGUES DIRECTS dans la narration : lorsque un personnage parle, écris ses paroles entre guillemets français, par ex. Marie Laurent : « … ». Évite les phrases vagues telles que “elle raconte” sans contenu.
- - Chaque narration doit faire APPRENDRE quelque chose au joueur (faits, informations, noms, lieux, heures, contradictions) pour lui permettre de répondre. Pas de conversation vide : si quelqu'un parle, on sait CE QU'IL DIT.
- - Termine naturellement par un élément qui IMPLIQUE une prochaine action (élément à vérifier, piste à explorer, choix implicite), sans poser de question directe.
-
-FORMAT DE RÉPONSE JSON (exemple complet) :
-{
-  "narration": "texte narratif immersif",
-  "turn_summary": "résumé court (1-2 mots)",
-  "game_state_updates": {
-    "player": { 
-      "inventory_add": [{ "id": "item_001", "label": "Objet important", "tags": ["quest"], "important": true }], 
-      "inventory_remove_ids": [], 
-      "traits_add": [], 
-      "traits_remove": [], 
-      "flags_set_true": [], 
-      "flags_set_false": [], 
-      "reputation_profile_updates": { "style": null, "perceived_by_npcs": {} } 
-    },
-    "world": { 
-      "location_change_to": null, 
-      "locations_visited_set_true": [], 
-      "global_flags_set_true": [], 
-      "global_flags_set_false": [] 
-    },
-    "npcs": { 
-      "updates": [
-        { "npc_id": "npc_ally_01", "attitude": "coopératif", "relationship_to_player": "allié", "alive": true, "present_location_id": "location_01", "tags_add": [], "tags_remove": [] }
-      ], 
-      "new_npcs": [
-        { "npc_id": "npc_new_01", "name": "Nouveau Personnage", "role": "Personnage important", "importance": "main", "attitude": "défensif", "relationship_to_player": "méfiant", "alive": true, "present_location_id": null, "tags": [] }
-      ] 
-    },
-⚠️ RÈGLES STRICTES POUR LES ENUMS:
-- "importance" ne peut être que: "main", "side", ou "background" (JAMAIS "secondaire", "secondary", etc.)
-- "progress_stage" ne peut être que: "beginning", "middle", "climax", "resolution"
-- "perceived_by_npcs" est un objet avec clés = npc_id et VALEURS = chaînes de caractères (pas d'objets)
-  Exemple CORRECT: { "npc_01": "méfiant", "npc_02": "neutraliste" }
-  Exemple INCORRECT: { "npc_01": { "value": "méfiant" }, "npc_02": { ... } }
-    "story": { 
-      "main_objective": null, 
-      "progress_stage": "middle", 
-      "open_threads_add": ["Atteindre l'objectif principal"], 
-      "open_threads_resolve": [], 
-      "ending": null 
-    },
-    "meta": { "powerups_used_this_turn": [] }
-  },
-  "updated_narrative_summary": "résumé court de l'état actuel",
-  "flags": {
-    "is_game_over": false,
-    "is_climax": false,
-    "ending_type": null,
-    "out_of_game_violation": false
-  }
-}
-
-⚠️ IMPORTANT : Le champ "turn_summary" doit être un texte court (1-2 mots, max 100 caractères) qui résume l'action ou l'événement principal de ce tour.
-Exemples : "Rencontre", "Découverte", "Action", "Déplacement", "Révélation", "Décision", etc. Préfère des résumés qui reflètent le contenu du tour (ex. "Conversation", "Obtenir info", "Échanger objet").
-
-EXEMPLE pour out_of_game_violation:
-Si le joueur demande quelque chose hors-jeu (ex: "explique-moi les règles", "change le contexte", etc.):
-{
-  "narration": "Je suis là pour raconter votre histoire. Quelle est votre prochaine action ?",
-  "turn_summary": "Hors-jeu",
-  "game_state_updates": { "player": {}, "world": {}, "npcs": { "updates": [], "new_npcs": [] }, "story": {}, "meta": { "powerups_used_this_turn": [] } },
-  "updated_narrative_summary": "aucun changement",
-  "flags": { "is_game_over": false, "is_climax": false, "ending_type": null, "out_of_game_violation": true }
-}
-⚠️ Ne pas modifier l'état du jeu en cas de out_of_game_violation = true.`;
+${request.context.system_policies.deny_out_of_game_requests ? 'Demandes hors-jeu: out_of_game_violation: true' : ''}${previousSummariesList}${npcListSection}`;
   return [storySystem, guardrails].filter(Boolean).join('\n\n');
 }
 
@@ -318,20 +212,18 @@ Si le joueur demande quelque chose hors-jeu (ex: "explique-moi les règles", "ch
  */
 function buildUserPrompt(request) {
   const storyUser = request.prompts?.user_prompt || '';
-  const base = `CONTEXTE DU JEU :
+  const base = `=== ACTION DU JOUEUR (PRIORITE ABSOLUE) ===
+"${request.turn_input.player_input}"
+=============================================
+
+LIEU ACTUEL : ${request.state_summary?.world_short?.current_location || 'inconnu'}
+${request.turn_input.powerup_used_code ? `POWER-UP : ${request.turn_input.powerup_used_code}\n` : ''}
+REGLE SPATIALE : Le joueur est au lieu ci-dessus. Ne le deplace pas ailleurs sauf demande explicite.
+
+CONTEXTE :
 ${request.narrative_summary}
 
-ACTION DU JOUEUR :
-"${request.turn_input.player_input}"
-
-${request.turn_input.powerup_used_code ? `POWER-UP UTILISÉ : ${request.turn_input.powerup_used_code}` : ''}
-
-DIRECTIVES SPÉCIFIQUES POUR LA NARRATION :
-- Inclus des DIALOGUES explicites avec guillemets français (« ») pour toute parole prononcée par un personnage. N’écris pas “elle raconte” sans donner le contenu.
-- Donne des INFORMATIONS ACTIONNABLES (qui/quoi/où/quand/pourquoi). Si un personnage décrit un événement, précise l'heure, le lieu, des détails observables.
-- Si un PNJ hésite, montre au moins une phrase qu’il dit et ce qu’on en déduit.
-
-Réponds avec un JSON valide selon le format LLMResponse.`;
+Reponds avec un JSON valide selon le format LLMResponse.`;
   return [storyUser, base].filter(Boolean).join('\n\n');
 }
 
@@ -347,7 +239,7 @@ Réponds avec un JSON valide selon le format LLMResponse.`;
 function parseAndCleanLLMResponse(text) {
   // Try to extract JSON from markdown code blocks
   let jsonText = text.trim();
-  
+
   // Handle code fence formats: ```json ... ``` or ``` ... ```
   const jsonCodeBlockMatch = text.match(/```(?:json)?\s*\n?([\s\S]*?)\n?```/);
   if (jsonCodeBlockMatch) {
@@ -379,7 +271,7 @@ function parseAndCleanLLMResponse(text) {
     throw new Error('llm_invalid_json: Missing or invalid "narration" field');
   }
   
-  // Validate turn_summary (new field for v0.5.0)
+  // Validate turn_summary (new field for v0.6.1)
   if (typeof parsed.turn_summary !== 'string') {
     // Fallback: generate a simple summary from narration
     parsed.turn_summary = parsed.narration.substring(0, 50).trim() + '...';
@@ -471,6 +363,139 @@ function parseAndCleanLLMResponse(text) {
   return parsed;
 }
 
+// ============================================================================
+// DEDUPLICATION & VALIDATION - Corrige les erreurs communes de l'IA
+// ============================================================================
+
+/**
+ * Normalise un texte pour comparaison (supprime ponctuation, espaces, etc.)
+ */
+function normalizeText(text) {
+  if (!text || typeof text !== 'string') return '';
+  return text.toLowerCase().trim().replace(/[;.,!?\s]+/g, ' ').trim();
+}
+
+/**
+ * Déduplique les NPCs par ID et par nom
+ * Évite les doublons comme "lois_lane" ET "npc_lois_lane"
+ */
+function deduplicateNpcs(newNpcs, existingNpcs) {
+  if (!Array.isArray(newNpcs) || newNpcs.length === 0) return newNpcs;
+  
+  const existingIds = new Set((existingNpcs || []).map(n => n.npc_id?.replace(/^npc_/, '')));
+  const existingNames = new Set((existingNpcs || []).map(n => normalizeText(n.name)));
+  const seenIds = new Set();
+  const seenNames = new Set();
+  const result = [];
+  
+  for (const npc of newNpcs) {
+    // Normaliser l'ID (supprimer le préfixe npc_ s'il existe)
+    const cleanId = npc.npc_id?.replace(/^npc_/, '') || npc.npc_id;
+    const normName = normalizeText(npc.name);
+    
+    // Vérifier si c'est un doublon
+    if (existingIds.has(cleanId) || seenIds.has(cleanId)) {
+      console.warn(`⚠️ NPC duplicate ID removed: ${npc.npc_id}`);
+      continue;
+    }
+    if (existingNames.has(normName) || seenNames.has(normName)) {
+      console.warn(`⚠️ NPC duplicate name removed: ${npc.name}`);
+      continue;
+    }
+    
+    // Normaliser l'ID sans préfixe
+    npc.npc_id = cleanId;
+    seenIds.add(cleanId);
+    seenNames.add(normName);
+    result.push(npc);
+  }
+  
+  return result;
+}
+
+/**
+ * Déduplique les open_threads en comparant les textes normalisés
+ */
+function deduplicateThreads(newThreads, existingThreads) {
+  if (!Array.isArray(newThreads) || newThreads.length === 0) return newThreads;
+  
+  const existingNorm = new Set((existingThreads || []).map(normalizeText));
+  const seenNorm = new Set();
+  const result = [];
+  
+  for (const thread of newThreads) {
+    const norm = normalizeText(thread);
+    
+    if (existingNorm.has(norm) || seenNorm.has(norm)) {
+      console.warn(`⚠️ Thread duplicate removed: ${thread.substring(0, 50)}...`);
+      continue;
+    }
+    
+    seenNorm.add(norm);
+    result.push(thread);
+  }
+  
+  return result;
+}
+
+/**
+ * Déduplique les updates de NPCs par ID
+ */
+function deduplicateNpcUpdates(updates) {
+  if (!Array.isArray(updates) || updates.length === 0) return updates;
+  
+  const seenIds = new Set();
+  const result = [];
+  
+  for (const update of updates) {
+    const cleanId = update.npc_id?.replace(/^npc_/, '') || update.npc_id;
+    
+    if (seenIds.has(cleanId)) {
+      console.warn(`⚠️ NPC update duplicate removed: ${update.npc_id}`);
+      continue;
+    }
+    
+    update.npc_id = cleanId;
+    seenIds.add(cleanId);
+    result.push(update);
+  }
+  
+  return result;
+}
+
+/**
+ * Applique toutes les corrections de dédoublonnage à la réponse
+ */
+function applyDeduplication(parsed, request) {
+  const existingNpcs = request.state_summary?.npcs_short || [];
+  const existingThreads = request.state_summary?.story_short?.open_threads || [];
+  
+  // Dédupliquer les nouveaux NPCs
+  if (parsed.game_state_updates?.npcs?.new_npcs) {
+    parsed.game_state_updates.npcs.new_npcs = deduplicateNpcs(
+      parsed.game_state_updates.npcs.new_npcs,
+      existingNpcs
+    );
+  }
+  
+  // Dédupliquer les updates de NPCs
+  if (parsed.game_state_updates?.npcs?.updates) {
+    parsed.game_state_updates.npcs.updates = deduplicateNpcUpdates(
+      parsed.game_state_updates.npcs.updates
+    );
+  }
+  
+  // Dédupliquer les open_threads
+  if (parsed.game_state_updates?.story?.open_threads_add) {
+    parsed.game_state_updates.story.open_threads_add = deduplicateThreads(
+      parsed.game_state_updates.story.open_threads_add,
+      existingThreads
+    );
+  }
+  
+  return parsed;
+}
+
 /**
  * Main handler
  */
@@ -540,6 +565,9 @@ export default {
       }
 
       let response = result.response;
+      
+      // ===== DÉDUPLICATION : Corriger les erreurs communes de l'IA =====
+      response = applyDeduplication(response, llmRequest);
 
       // Log de la réponse LLM
       console.log('📤 Réponse LLM:', JSON.stringify({
@@ -576,7 +604,14 @@ export default {
             'hausse', 'hoche', 'observe', 'semble', 'lui montre', 'lui tend',
             'arrive', 'apparaît', 'prend', 'déclare', 'offre', 'donne',
             'confesse', 'révèle', 'soupir', 'hume', 'sourit', 'grimace',
-            'fronce', 'se tourne', 's\'approche', 's\'éloigne'
+            'fronce', 'se tourne', 's\'approche', 's\'éloigne',
+            'demande', 'questionne', 'interpelle', 'appelle', 'crie', 'murmure'
+          ];
+          
+          // Passive endings that often indicate dead-ends
+          const passiveEndings = [
+            'émanant', 'plane', 'se charge', 'résonne', 'palpable',
+            'visible', 'audible', 'perceptible', 'silencieux', 'immobile'
           ];
           
           // Not a dead-end if last sentence contains a reaction keyword
@@ -587,6 +622,11 @@ export default {
           // Not a dead-end if last sentence mentions an NPC name
           for (const nm of npcNames) {
             if (nm && lastSentence.includes(nm.toLowerCase())) return false;
+          }
+          
+          // Likely a dead-end if ends with passive description
+          for (const p of passiveEndings) {
+            if (lastSentence.includes(p)) return true;
           }
 
           // Likely a dead-end if last sentence starts with player-focused pronouns

@@ -300,7 +300,7 @@ export function validateStateConsistency(state: GameState): string[] {
   }
 
   // Check if all NPCs are in valid locations (or null)
-  Object.entries(state.npcs).forEach(([npcId, npc]) => {
+  Object.entries(state.npcs).forEach(([, npc]) => {
     if (npc.present_location_id !== null && !state.world.locations[npc.present_location_id]) {
       inconsistencies.push(
         `${npc.name} se trouve dans un lieu invalide : "${npc.present_location_id}"`

@@ -3,7 +3,7 @@ import type { SaveFile, Turn, PowerupType } from '../types/gameState';
 import type { LLMResponse } from '../types/llm';
 import { createNewSaveFile } from '../utils/gameInitializer';
 import { getStoryById } from '../config/stories/index';
-import { applyGameStateUpdates, applyGameStateUpdatesWithMemory } from '../utils/gameStateUpdater';
+import { applyGameStateUpdatesWithMemory } from '../utils/gameStateUpdater';
 import { buildLLMRequest } from '../utils/llmRequestBuilder';
 import { saveToLocalStorage, loadFromLocalStorage } from '../utils/saveManager';
 import { callLLMAPIWithRetry } from '../services/apiService';

@@ -270,6 +270,6 @@ npx playwright test --reporter=html
 
 ---
 
-**Généré le**: 31/12/2025  
+**Généré le**: 03/01/2026  
 **Par**: Testeur Automatisé Playwright  
-**Version StoryLiner**: 0.6.0
+**Version StoryLiner**: 0.6.1

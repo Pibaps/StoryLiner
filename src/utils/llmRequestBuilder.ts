@@ -83,14 +83,21 @@ export function buildStateSummary(gameState: GameState): StateSummary {
   // NPCs summary
   const npcsShort: NPCShort[] = Object.entries(gameState.npcs)
     .filter(([_, npc]) => npc.importance === 'main' || npc.importance === 'side')
-    .map(([npcId, npc]) => ({
-      npc_id: npcId,
-      name: npc.name,
-      role: npc.role,
-      importance: npc.importance,
-      attitude: npc.attitude,
-      relationship_to_player: npc.relationship_to_player,
-    }));
+    .map(([npcId, npc]) => {
+      const locationLabel = npc.present_location_id 
+        ? (gameState.world.locations[npc.present_location_id]?.label || npc.present_location_id)
+        : "Inconnu";
+
+      return {
+        npc_id: npcId,
+        name: npc.name,
+        role: npc.role,
+        importance: npc.importance,
+        attitude: npc.attitude,
+        relationship_to_player: npc.relationship_to_player,
+        location: locationLabel,
+      };
+    });
 
   // Story summary
   const storyShort: StoryShort = {
@@ -191,7 +198,7 @@ export function buildLLMRequest(
     prompts: storyConfig?.prompt_pack,
     context: {
       rules: {
-        tone: 'cinématographique, immersif, pas de méta. Les attitudes (attitude) et relations (relationship_to_player) des PNJ doivent influencer explicitement la façon dont ils parlent, font confiance, aident, menacent ou ignorent le joueur.',
+        tone: 'cinématographique, immersif, pas de méta. COHÉRENCE SPATIALE STRICTE : Un PNJ ne peut interagir que s\'il est présent (voir sa "location"). Les attitudes et relations des PNJ doivent influencer leurs réactions.',
         narration_style: {
           person: '2nd',
           verbosity: 'medium',
@@ -202,6 +209,7 @@ export function buildLLMRequest(
           must_converge_to_ending: true,
           must_end_with_reaction: true,
           allowed_objective_change: true,
+          enforce_continuity: true,
         },
         player_agency: {
           never_override_player_action: true,
@@ -216,6 +224,7 @@ export function buildLLMRequest(
           use_reputation_profile: true,
           no_random_personality_resets: true,
           behavior_guided_by_relationships: true,
+          enforce_location_consistency: true,
         },
       },
       theme: gameState.core.theme,

@@ -1,0 +1,257 @@
+.debug-console {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+}
+
+.debug-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  background: #252526;
+  border-bottom: 1px solid #3e3e42;
+}
+
+.debug-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #d4d4d4;
+}
+
+.debug-controls {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.debug-filter {
+  padding: 0.4rem 0.8rem;
+  background: #3e3e42;
+  color: #d4d4d4;
+  border: 1px solid #555;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.debug-filter:hover {
+  background: #4e4e52;
+}
+
+.debug-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.debug-checkbox input {
+  cursor: pointer;
+}
+
+.debug-btn {
+  padding: 0.4rem 0.8rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.debug-btn-clear {
+  background: #dc2626;
+  color: white;
+}
+
+.debug-btn-clear:hover {
+  background: #b91c1c;
+}
+
+.debug-btn-export {
+  background: #3b82f6;
+  color: white;
+}
+
+.debug-btn-export:hover {
+  background: #2563eb;
+}
+
+.debug-btn-copy {
+  background: #10b981;
+  color: white;
+}
+
+.debug-btn-copy:hover {
+  background: #059669;
+}
+
+.debug-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.debug-logs-list {
+  width: 40%;
+  overflow-y: auto;
+  border-right: 1px solid #3e3e42;
+  background: #252526;
+}
+
+.debug-empty {
+  padding: 2rem;
+  text-align: center;
+  color: #808080;
+  font-style: italic;
+}
+
+.debug-log-entry {
+  padding: 0.8rem;
+  border-bottom: 1px solid #3e3e42;
+  border-left: 4px solid transparent;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.debug-log-entry:hover {
+  background: #2d2d30;
+}
+
+.debug-log-entry.selected {
+  background: #2d2d30;
+  border-left-width: 4px;
+}
+
+.debug-log-header {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.debug-log-type {
+  font-weight: bold;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.4rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.debug-log-category {
+  font-size: 0.8rem;
+  color: #a0a0a0;
+}
+
+.debug-log-duration {
+  font-size: 0.75rem;
+  color: #10b981;
+  margin-left: auto;
+}
+
+.debug-log-title {
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
+  color: #d4d4d4;
+  word-break: break-word;
+}
+
+.debug-log-time {
+  font-size: 0.75rem;
+  color: #808080;
+}
+
+.debug-detail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #1e1e1e;
+}
+
+.debug-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  border-bottom: 1px solid #3e3e42;
+  background: #252526;
+}
+
+.debug-detail-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: #d4d4d4;
+  word-break: break-word;
+}
+
+.debug-detail-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  background: #2d2d30;
+  border-bottom: 1px solid #3e3e42;
+  font-size: 0.85rem;
+}
+
+.debug-detail-info span {
+  color: #a0a0a0;
+}
+
+.debug-detail-info strong {
+  color: #d4d4d4;
+  margin-right: 0.3rem;
+}
+
+.debug-detail-content {
+  flex: 1;
+  overflow: auto;
+  padding: 1rem;
+}
+
+.debug-detail-content pre {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #d4d4d4;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.debug-detail-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #808080;
+  font-style: italic;
+}
+
+/* Scrollbar styling */
+.debug-logs-list::-webkit-scrollbar,
+.debug-detail-content::-webkit-scrollbar {
+  width: 10px;
+}
+
+.debug-logs-list::-webkit-scrollbar-track,
+.debug-detail-content::-webkit-scrollbar-track {
+  background: #1e1e1e;
+}
+
+.debug-logs-list::-webkit-scrollbar-thumb,
+.debug-detail-content::-webkit-scrollbar-thumb {
+  background: #424242;
+  border-radius: 5px;
+}
+
+.debug-logs-list::-webkit-scrollbar-thumb:hover,
+.debug-detail-content::-webkit-scrollbar-thumb:hover {
+  background: #4e4e4e;
+}

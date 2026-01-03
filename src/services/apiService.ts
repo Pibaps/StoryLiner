@@ -1,5 +1,6 @@
 import type { LLMRequest, LLMResponse } from '../types/llm';
 import { formatLLMValidationError, parseLLMResponse, logLLMValidationError } from '../utils/llmValidation';
+import { debugLogger } from './debugLogger';
 
 const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT || '/api/turn';
 const USE_MOCK_API = import.meta.env.VITE_USE_MOCK_API === 'true';
@@ -108,6 +109,16 @@ export async function callLLMAPI(request: LLMRequest, turnIndex?: number, player
   const DEBUG = typeof window !== 'undefined' && window.STORYLINER_DEBUG;
   const collector = typeof window !== 'undefined' ? (window.STORYLINER_DATA_COLLECTOR ||= new DataCollector()) : undefined;
 
+  const requestId = `turn-${Date.now()}`;
+  
+  // Log the request
+  debugLogger.logRequest(
+    requestId,
+    'main-turn',
+    `Turn ${turnIndex || '?'}: ${playerInput || 'No input'}`,
+    request
+  );
+
   // Use mock API if enabled in dev mode
   if (USE_MOCK_API) {
     const { callMockLLMAPI } = await import('./mockApiService');
@@ -116,10 +127,28 @@ export async function callLLMAPI(request: LLMRequest, turnIndex?: number, player
       const raw: unknown = await callMockLLMAPI(request);
       const response = parseLLMResponse(raw);
       if (DEBUG) console.log('[MOCK API] ✅ Response validated:', response);
+      
+      // Log the response
+      debugLogger.logResponse(
+        requestId,
+        'main-turn',
+        'Mock LLM Response',
+        { raw, validated: response }
+      );
+      
       return { raw, response };
     } catch (error) {
       console.error('[MOCK API] ❌ Error:', error);
       if (DEBUG) logLLMValidationError(error);
+      
+      // Log the error
+      debugLogger.logError(
+        requestId,
+        'main-turn',
+        'Mock API Error',
+        error
+      );
+      
       throw error;
     }
   }
@@ -145,7 +174,17 @@ export async function callLLMAPI(request: LLMRequest, turnIndex?: number, player
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || `API error: ${response.status}`);
+      const error = new Error(errorData.message || `API error: ${response.status}`);
+      
+      // Log the error
+      debugLogger.logError(
+        requestId,
+        'main-turn',
+        'API HTTP Error',
+        error
+      );
+      
+      throw error;
     }
 
     const raw: unknown = await response.json();
@@ -154,6 +193,14 @@ export async function callLLMAPI(request: LLMRequest, turnIndex?: number, player
     try {
       const validated = parseLLMResponse(raw);
       if (DEBUG) console.log('[API] ✅ Response validated:', validated);
+      
+      // Log the response
+      debugLogger.logResponse(
+        requestId,
+        'main-turn',
+        'LLM Response',
+        { raw, validated }
+      );
       
       // Collect data if in debug mode
       if (DEBUG && collector && turnIndex !== undefined && playerInput !== undefined) {
@@ -172,11 +219,31 @@ export async function callLLMAPI(request: LLMRequest, turnIndex?: number, player
     } catch (validationError) {
       const details = formatLLMValidationError(validationError);
       if (DEBUG) logLLMValidationError(validationError);
+      
+      // Log the validation error
+      debugLogger.logError(
+        requestId,
+        'main-turn',
+        'Response Validation Error',
+        validationError
+      );
+      
       throw new Error(`Réponse IA invalide (schéma): ${details}`);
     }
   } catch (error) {
     console.error('LLM API call failed:', error);
     if (DEBUG) logLLMValidationError(error);
+    
+    // Log the error if not already logged
+    if (!(error instanceof Error && error.message.includes('API error:'))) {
+      debugLogger.logError(
+        requestId,
+        'main-turn',
+        'API Call Failed',
+        error
+      );
+    }
+    
     throw error;
   }
 }

@@ -174,8 +174,28 @@ MIT
 
 ## 📚 Documentation
 
-- **[AI_MECHANICS.md](AI_MECHANICS.md)** - Complete AI system documentation
+- **[DOCUMENTATION_API.md](DOCUMENTATION_API.md)** - Complete API exchanges format, structure, and examples
+- **[AI_MECHANICS.md](AI_MECHANICS.md)** - AI system and game mechanics documentation
 - **[DATA_COLLECTION_PLAYTEST_20241229.md](DATA_COLLECTION_PLAYTEST_20241229.md)** - Playtest data & analysis
+
+### 🐛 Debug Mode
+
+Access the debug console at `/debug` to see all API calls in real-time:
+- **Split-screen layout**: Game on left, console on right
+- **Real-time logging**: All requests, responses, and errors captured automatically
+- **Filtering**: Filter by type (request/response/error) or category (main-turn/summary/dead-end)
+- **JSON export**: Copy individual logs or export entire session
+- **Performance metrics**: See duration of each API call
+- **Responsive design**: Stacks vertically on smaller screens
+
+Features:
+- See exactly what JSON is sent to the AI
+- See exactly what JSON is received from the AI
+- Auto-scroll to follow new logs
+- Dark theme UI (VS Code style)
+- No performance impact on regular gameplay
+
+**For detailed usage, see [DOCUMENTATION_API.md](DOCUMENTATION_API.md) for complete API format and exchange examples.**
 
 ---
 
@@ -188,7 +208,7 @@ Contributions welcome! Please ensure:
 
 ---
 
-**Version**: 0.6.0  
-**Last Updated**: December 2024
+**Version**: 0.6.1  
+**Last Updated**: January 2026
 
 🎮 Happy gaming!

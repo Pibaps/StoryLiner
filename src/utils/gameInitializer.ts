@@ -270,7 +270,7 @@ export function createNewSaveFile(config?: StoryConfig): SaveFile {
       created_at: new Date().toISOString(),
       last_played_at: new Date().toISOString(),
       seed: Math.floor(Math.random() * 1000000),
-      engine_version: '0.6.0',
+      engine_version: '0.6.1',
     },
     game_state_current: gameState,
     timeline: [initialTurn],
