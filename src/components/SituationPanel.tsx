@@ -22,6 +22,8 @@ export const SituationPanel: React.FC<SituationPanelProps> = ({
   const cardRef = useRef<HTMLDivElement>(null);
   const [isAnimating, setIsAnimating] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
+  const [activeTab, setActiveTab] = useState<string>('overview');
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
 
   // Construire le ViewModel stable
   const sheetVM = useMemo(
@@ -40,6 +42,16 @@ export const SituationPanel: React.FC<SituationPanelProps> = ({
     } else {
       setIsAnimating(true);
     }
+  }, []);
+
+  // Mobile detection
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   // Handler de fermeture avec animation + focus trap
@@ -142,9 +154,50 @@ export const SituationPanel: React.FC<SituationPanelProps> = ({
             <div className="situation-badge">Tour {sheetVM.turnIndex}</div>
           </header>
 
+          {/* Mobile Tabs */}
+          {isMobile && (
+            <nav className="mobile-tabs">
+              <button 
+                className={`tab-button ${activeTab === 'overview' ? 'active' : ''}`}
+                onClick={() => setActiveTab('overview')}
+              >
+                Vue d'ensemble
+              </button>
+              <button 
+                className={`tab-button ${activeTab === 'details' ? 'active' : ''}`}
+                onClick={() => setActiveTab('details')}
+              >
+                Détails
+              </button>
+              <button 
+                className={`tab-button ${activeTab === 'inventory' ? 'active' : ''}`}
+                onClick={() => setActiveTab('inventory')}
+              >
+                Inventaire
+              </button>
+            </nav>
+          )}
+
           {/* Sections dans l'ordre stable (registre) */}
           <div className="sheet-sections">
-            {SHEET_SECTION_ORDER.map(renderSection)}
+            {isMobile ? (
+              // Mobile: Show only sections for active tab
+              SHEET_SECTION_ORDER
+                .filter(sectionKey => {
+                  if (activeTab === 'overview') {
+                    return ['briefing', 'stats', 'tracking'].includes(sectionKey);
+                  } else if (activeTab === 'details') {
+                    return ['relationships', 'powerups', 'achievements'].includes(sectionKey);
+                  } else if (activeTab === 'inventory') {
+                    return ['inventory', 'abilities'].includes(sectionKey);
+                  }
+                  return true;
+                })
+                .map(renderSection)
+            ) : (
+              // Desktop: Show all sections
+              SHEET_SECTION_ORDER.map(renderSection)
+            )}
           </div>
         </div>
       </div>

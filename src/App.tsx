@@ -5,11 +5,18 @@ import { StoryMenu } from './components/StoryMenu';
 import { DebugMode } from './components/DebugMode';
 import { useGame } from './hooks/useGame';
 import { setCurrentStoryId } from './utils/saveManager';
+import { debugLogger } from './services/debugLogger';
 import './index.css';
 
 function App() {
   const { saveFile, startNewGameWithStoryId } = useGame();
   const [showMenu, setShowMenu] = useState<boolean>(false);
+
+  // Enable debug logger globally to capture all API calls
+  useEffect(() => {
+    debugLogger.enable();
+    console.log('[App] Debug logger enabled globally');
+  }, []);
 
   useEffect(() => {
     setShowMenu(!saveFile);

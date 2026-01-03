@@ -7,17 +7,6 @@
   background: #1a1a1a;
 }
 
-.debug-banner {
-  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
-  color: white;
-  padding: 0.6rem 1rem;
-  text-align: center;
-  font-weight: bold;
-  font-size: 0.95rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  z-index: 100;
-}
-
 .debug-layout {
   display: flex;
   flex: 1;

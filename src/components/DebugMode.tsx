@@ -17,9 +17,6 @@ export const DebugMode = () => {
 
   return (
     <div className="debug-mode">
-      <div className="debug-banner">
-        🐛 DEBUG MODE - All API calls are being logged
-      </div>
       <div className="debug-layout">
         <div className="debug-game-panel">
           <Game />

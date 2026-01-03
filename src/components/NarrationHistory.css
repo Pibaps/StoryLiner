@@ -4,7 +4,7 @@
   overflow-x: hidden;
   position: relative;
   padding: 2rem 0;
-  /* Star Wars scroll effect */
+  /* Star Wars scroll effect - disabled on mobile */
   perspective: 1000px;
   scroll-behavior: smooth;
 }
@@ -112,10 +112,16 @@
   z-index: 10;
 }
 
-/* Star Wars style subtle tilt */
-.narration-history-content {
-  transform: perspective(1000px) rotateX(2deg);
-  transform-origin: center bottom;
+/* Star Wars style subtle tilt - desktop only */
+@media (min-width: 769px) {
+  .narration-history {
+    perspective: 1000px;
+  }
+  
+  .narration-history-content {
+    transform: perspective(1000px) rotateX(2deg);
+    transform-origin: center bottom;
+  }
 }
 
 @keyframes fadeInUp {
@@ -170,8 +176,16 @@
 }
 
 @media (max-width: 768px) {
+  .narration-history {
+    padding: 1rem 0;
+  }
+  
   .narration-history-content {
     padding: 0 1rem;
+  }
+
+  .history-turn {
+    margin-bottom: 2rem; /* Reduced from 3rem for mobile */
   }
 
   .player-message .message-content,

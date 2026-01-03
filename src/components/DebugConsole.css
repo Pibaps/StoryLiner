@@ -14,6 +14,8 @@
   padding: 1rem;
   background: #252526;
   border-bottom: 1px solid #3e3e42;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .debug-header h2 {
@@ -80,6 +82,16 @@
 
 .debug-btn-export:hover {
   background: #2563eb;
+}
+
+.debug-btn-danger {
+  background: #dc2626;
+  color: white;
+  border: 1px solid #991b1b;
+}
+
+.debug-btn-danger:hover {
+  background: #991b1b;
 }
 
 .debug-btn-copy {
@@ -250,8 +262,132 @@
   background: #424242;
   border-radius: 5px;
 }
+.debug-info {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  background: #252526;
+  border-top: 1px solid #3e3e42;
+  font-size: 0.85rem;
+  color: #888;
+}
 
-.debug-logs-list::-webkit-scrollbar-thumb:hover,
 .debug-detail-content::-webkit-scrollbar-thumb:hover {
   background: #4e4e4e;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .debug-header {
+    padding: 0.75rem;
+  }
+
+  .debug-controls {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .debug-filter {
+    font-size: 0.8rem;
+    padding: 0.3rem 0.6rem;
+  }
+
+  .debug-btn {
+    font-size: 0.8rem;
+    padding: 0.4rem 0.8rem;
+    min-height: var(--touch-target-min, 44px);
+  }
+
+  .debug-content {
+    flex-direction: column;
+  }
+
+  .debug-logs-list.mobile-full {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid #3e3e42;
+  }
+
+  .debug-log-entry {
+    padding: 1rem;
+    min-height: var(--touch-target-min, 44px);
+  }
+
+  .debug-log-header {
+    margin-bottom: 0.5rem;
+  }
+
+  .debug-log-title {
+    font-size: 0.9rem;
+  }
+
+  .debug-log-time {
+    font-size: 0.75rem;
+  }
+
+  /* Mobile detail sheet */
+  .debug-detail-sheet {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #1e1e1e;
+    border-top: 1px solid #3e3e42;
+    max-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+    animation: slideUp 0.3s ease;
+  }
+
+  .debug-detail-sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border-bottom: 1px solid #3e3e42;
+  }
+
+  .debug-detail-sheet-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #d4d4d4;
+  }
+
+  .debug-detail-sheet-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+  }
+
+  .debug-btn-close {
+    background: transparent;
+    border: 1px solid #555;
+    color: #d4d4d4;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .debug-btn-close:hover {
+    background: #3e3e42;
+  }
+
+  .debug-btn-full {
+    width: 100%;
+    margin-top: 1rem;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }

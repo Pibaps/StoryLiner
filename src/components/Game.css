@@ -6,7 +6,7 @@
   position: relative;
 }
 
-/* Floating action buttons */
+/* Floating action buttons - Desktop only */
 .floating-buttons {
   position: fixed;
   top: 2rem;
@@ -20,6 +20,12 @@
 
 .game-container:hover .floating-buttons {
   opacity: 1;
+}
+
+/* Debug mode: move buttons to the left side */
+.debug-mode .floating-buttons {
+  right: auto;
+  left: 2rem;
 }
 
 .floating-button {
@@ -41,6 +47,61 @@
   transform: translateY(-2px) scale(1.05);
   box-shadow: var(--shadow-lg);
   background: var(--bg-hover);
+}
+
+/* Bottom navigation - Mobile only */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0.5rem var(--safe-area-inset-left, 0px) 0.5rem var(--safe-area-inset-right, 0px);
+  padding-bottom: calc(0.5rem + var(--safe-area-inset-bottom, 0px));
+  z-index: 100;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.nav-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border-radius: 0.5rem;
+  flex: 1;
+  max-width: 80px;
+}
+
+.nav-button:hover, .nav-button:active {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  transform: scale(0.95);
+}
+
+.nav-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.nav-label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-align: center;
+  line-height: 1;
 }
 
 /* Main content */
@@ -106,6 +167,15 @@
   padding: 0 2rem 1rem;
 }
 
+/* Timeline containers for responsive layout */
+.timeline-mobile-container {
+  display: none;
+}
+
+.timeline-desktop-container {
+  display: block;
+}
+
 /* Animations */
 @keyframes slideIn {
   from {
@@ -121,19 +191,25 @@
 /* Responsive */
 @media (max-width: 768px) {
   .floating-buttons {
-    top: 1rem;
-    right: 1rem;
-    opacity: 1;
+    display: none; /* Hide floating buttons on mobile */
   }
 
-  .floating-button {
-    width: 2.5rem;
-    height: 2.5rem;
-    font-size: 1.1rem;
+  .bottom-nav {
+    display: flex; /* Show bottom nav on mobile */
   }
 
   .input-section {
     padding: 0 1rem 0.75rem;
+    padding-bottom: calc(0.75rem + 100px + var(--safe-area-inset-bottom, 0px)); /* Account for bottom nav + timeline */
+  }
+
+  .timeline-mobile-container {
+    display: block;
+    margin-top: 1rem;
+  }
+
+  .timeline-desktop-container {
+    display: none;
   }
 
   .error-message,
@@ -142,5 +218,19 @@
     max-width: calc(100% - 2rem);
     padding: 0.75rem 1rem;
     font-size: 0.85rem;
+  }
+
+  .loading-indicator {
+    bottom: calc(10rem + var(--safe-area-inset-bottom, 0px)); /* Account for bottom nav */
+  }
+}
+
+@media (min-width: 769px) {
+  .bottom-nav {
+    display: none; /* Hide bottom nav on desktop */
+  }
+
+  .floating-buttons {
+    display: flex; /* Show floating buttons on desktop */
   }
 }

@@ -7,6 +7,8 @@ export const DebugConsole = () => {
   const [selectedLog, setSelectedLog] = useState<DebugLogEntry | null>(null);
   const [filter, setFilter] = useState<string>('all');
   const [autoScroll, setAutoScroll] = useState(true);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
+  const [showDetailSheet, setShowDetailSheet] = useState(false);
   const logsEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -19,6 +21,16 @@ export const DebugConsole = () => {
       logsEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [logs, autoScroll]);
+
+  // Mobile detection
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const filteredLogs = logs.filter(log => {
     if (filter === 'all') return true;
@@ -44,8 +56,34 @@ export const DebugConsole = () => {
     URL.revokeObjectURL(url);
   };
 
+  const handleExportAll = () => {
+    const allData = debugLogger.exportAllAsZip();
+    const dataStr = JSON.stringify(allData, null, 2);
+    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(dataBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `storyliner-all-turns-${new Date().toISOString()}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleClearStorage = () => {
+    if (confirm('Supprimer TOUS les logs sauvegardés ? Cette action est irréversible.')) {
+      debugLogger.clearStorage();
+      setSelectedLog(null);
+    }
+  };
+
   const handleCopyJson = (data: any) => {
     navigator.clipboard.writeText(JSON.stringify(data, null, 2));
+  };
+
+  const handleLogSelect = (log: DebugLogEntry) => {
+    setSelectedLog(log);
+    if (isMobile) {
+      setShowDetailSheet(true);
+    }
   };
 
   const getTypeColor = (type: DebugLogEntry['type']) => {
@@ -102,11 +140,22 @@ export const DebugConsole = () => {
           <button onClick={handleExport} className="debug-btn debug-btn-export">
             Export JSON
           </button>
+          <button onClick={handleExportAll} className="debug-btn debug-btn-export">
+            📦 Download All Turns
+          </button>
+          <button onClick={handleClearStorage} className="debug-btn debug-btn-danger">
+            🗑️ Clear Storage
+          </button>
         </div>
       </div>
 
+      <div className="debug-info">
+        <span>📊 {filteredLogs.length} logs</span>
+        <span>💾 Logs are auto-saved in localStorage</span>
+      </div>
+
       <div className="debug-content">
-        <div className="debug-logs-list">
+        <div className={`debug-logs-list ${isMobile ? 'mobile-full' : ''}`}>
           {filteredLogs.length === 0 ? (
             <div className="debug-empty">
               No logs yet. Interact with the game to see API calls.
@@ -116,7 +165,7 @@ export const DebugConsole = () => {
               <div
                 key={`${log.id}-${index}`}
                 className={`debug-log-entry ${selectedLog === log ? 'selected' : ''}`}
-                onClick={() => setSelectedLog(log)}
+                onClick={() => handleLogSelect(log)}
                 style={{ borderLeftColor: getTypeColor(log.type) }}
               >
                 <div className="debug-log-header">
@@ -142,37 +191,74 @@ export const DebugConsole = () => {
           <div ref={logsEndRef} />
         </div>
 
-        <div className="debug-detail">
-          {selectedLog ? (
-            <>
-              <div className="debug-detail-header">
-                <h3>{selectedLog.title}</h3>
-                <button 
-                  onClick={() => handleCopyJson(selectedLog.data)}
-                  className="debug-btn debug-btn-copy"
-                >
-                  📋 Copy JSON
-                </button>
+        {/* Desktop detail pane */}
+        {!isMobile && (
+          <div className="debug-detail">
+            {selectedLog ? (
+              <>
+                <div className="debug-detail-header">
+                  <h3>{selectedLog.title}</h3>
+                  <button 
+                    onClick={() => handleCopyJson(selectedLog.data)}
+                    className="debug-btn debug-btn-copy"
+                  >
+                    📋 Copy JSON
+                  </button>
+                </div>
+                <div className="debug-detail-info">
+                  <span><strong>Type:</strong> {selectedLog.type}</span>
+                  <span><strong>Category:</strong> {getCategoryLabel(selectedLog.category)}</span>
+                  <span><strong>Time:</strong> {selectedLog.timestamp.toLocaleString()}</span>
+                  {selectedLog.duration && (
+                    <span><strong>Duration:</strong> {selectedLog.duration}ms</span>
+                  )}
+                </div>
+                <div className="debug-detail-content">
+                  <pre>{JSON.stringify(selectedLog.data, null, 2)}</pre>
+                </div>
+              </>
+            ) : (
+              <div className="debug-detail-empty">
+                Select a log entry to view details
               </div>
-              <div className="debug-detail-info">
-                <span><strong>Type:</strong> {selectedLog.type}</span>
-                <span><strong>Category:</strong> {getCategoryLabel(selectedLog.category)}</span>
-                <span><strong>Time:</strong> {selectedLog.timestamp.toLocaleString()}</span>
-                {selectedLog.duration && (
-                  <span><strong>Duration:</strong> {selectedLog.duration}ms</span>
-                )}
-              </div>
-              <div className="debug-detail-content">
-                <pre>{JSON.stringify(selectedLog.data, null, 2)}</pre>
-              </div>
-            </>
-          ) : (
-            <div className="debug-detail-empty">
-              Select a log entry to view details
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
+
+      {/* Mobile detail sheet */}
+      {isMobile && showDetailSheet && selectedLog && (
+        <div className="debug-detail-sheet">
+          <div className="debug-detail-sheet-header">
+            <h3>{selectedLog.title}</h3>
+            <button 
+              onClick={() => setShowDetailSheet(false)}
+              className="debug-btn debug-btn-close"
+            >
+              ✕
+            </button>
+          </div>
+          <div className="debug-detail-sheet-content">
+            <div className="debug-detail-info">
+              <span><strong>Type:</strong> {selectedLog.type}</span>
+              <span><strong>Category:</strong> {getCategoryLabel(selectedLog.category)}</span>
+              <span><strong>Time:</strong> {selectedLog.timestamp.toLocaleString()}</span>
+              {selectedLog.duration && (
+                <span><strong>Duration:</strong> {selectedLog.duration}ms</span>
+              )}
+            </div>
+            <div className="debug-detail-content">
+              <pre>{JSON.stringify(selectedLog.data, null, 2)}</pre>
+            </div>
+            <button 
+              onClick={() => handleCopyJson(selectedLog.data)}
+              className="debug-btn debug-btn-copy debug-btn-full"
+            >
+              📋 Copy JSON
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

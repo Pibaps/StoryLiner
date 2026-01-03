@@ -23,6 +23,20 @@
   --transition-fast: 150ms ease;
   --transition-normal: 300ms ease;
   
+  /* Responsive breakpoints */
+  --breakpoint-mobile: 768px;
+  --breakpoint-tablet: 1024px;
+  --breakpoint-desktop: 1200px;
+  
+  /* Safe area insets for mobile devices */
+  --safe-area-inset-top: env(safe-area-inset-top, 0px);
+  --safe-area-inset-right: env(safe-area-inset-right, 0px);
+  --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-inset-left: env(safe-area-inset-left, 0px);
+  
+  /* Touch target minimum size (44px for accessibility) */
+  --touch-target-min: 44px;
+  
   /* Font settings */
   font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   font-size: 16px;
@@ -143,15 +157,111 @@ input, textarea {
   to { transform: rotate(360deg); }
 }
 
-/* Utility classes */
-.text-muted {
-  color: var(--text-secondary);
+/* Responsive mixins */
+@media (max-width: 768px) {
+  :root {
+    --mobile-scale: 1.1; /* Slightly larger fonts on mobile for readability */
+  }
 }
 
-.text-error {
-  color: var(--accent-error);
+@media (max-width: 480px) {
+  :root {
+    --mobile-scale: 1.2; /* Even larger on very small screens */
+  }
 }
 
-.text-success {
-  color: var(--accent-success);
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms;
+    --transition-normal: 0ms;
+  }
+  
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Mobile-specific optimizations */
+@media (max-width: 768px) {
+  /* Prevent horizontal scroll on mobile */
+  body {
+    overflow-x: hidden;
+  }
+  
+  /* Ensure touch targets meet minimum size */
+  button, [role="button"], input[type="button"], input[type="submit"] {
+    min-height: var(--touch-target-min);
+    min-width: var(--touch-target-min);
+  }
+  
+  /* Improve tap targets for interactive elements */
+  a, button, [role="button"], [tabindex]:not([tabindex="-1"]) {
+    touch-action: manipulation;
+  }
+}
+
+/* Utility classes for responsive design */
+@media (max-width: 768px) {
+  .mobile-hidden {
+    display: none !important;
+  }
+  
+  .mobile-full-width {
+    width: 100% !important;
+  }
+  
+  .mobile-text-center {
+    text-align: center !important;
+  }
+  
+  .mobile-flex-column {
+    flex-direction: column !important;
+  }
+  
+  .mobile-justify-center {
+    justify-content: center !important;
+  }
+  
+  .mobile-align-center {
+    align-items: center !important;
+  }
+}
+
+/* Safe area utilities */
+.safe-area-top {
+  padding-top: var(--safe-area-inset-top);
+}
+
+.safe-area-bottom {
+  padding-bottom: var(--safe-area-inset-bottom);
+}
+
+.safe-area-left {
+  padding-left: var(--safe-area-inset-left);
+}
+
+.safe-area-right {
+  padding-right: var(--safe-area-inset-right);
+}
+
+/* Touch-friendly utilities */
+.touch-target {
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  /* Remove hover effects on touch devices */
+  .hover-only {
+    display: none !important;
+  }
+  
+  /* Ensure active states for touch feedback */
+  button:active, [role="button"]:active {
+    transform: scale(0.98);
+  }
 }

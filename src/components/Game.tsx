@@ -104,8 +104,8 @@ export const Game: React.FC<{ onReturnToMenu?: () => void }> = ({ onReturnToMenu
       <ParticleBackground isDarkMode={isDarkMode} />
       <GenieFiltersDefs />
 
-      {/* Floating action buttons */}
-      <div className="floating-buttons">
+      {/* Floating action buttons - Desktop */}
+      <div className="floating-buttons desktop-only">
         <button className="floating-button" onClick={toggleTheme} title={isDarkMode ? 'Mode clair' : 'Mode sombre'}>
           {isDarkMode ? '☀️' : '🌙'}
         </button>
@@ -127,6 +127,35 @@ export const Game: React.FC<{ onReturnToMenu?: () => void }> = ({ onReturnToMenu
           🏠
         </button>
       </div>
+
+      {/* Bottom navigation - Mobile */}
+      <nav className="bottom-nav mobile-only">
+        <button className="nav-button" onClick={toggleTheme} title={isDarkMode ? 'Mode clair' : 'Mode sombre'}>
+          <span className="nav-icon">{isDarkMode ? '☀️' : '🌙'}</span>
+          <span className="nav-label">Thème</span>
+        </button>
+        <button className="nav-button" onClick={startNewGame} title="Nouvelle partie">
+          <span className="nav-icon">🔄</span>
+          <span className="nav-label">Nouveau</span>
+        </button>
+        <button className="nav-button" onClick={handleExport} title="Exporter">
+          <span className="nav-icon">💾</span>
+          <span className="nav-label">Exporter</span>
+        </button>
+        <button 
+          ref={situationButtonRef}
+          className="nav-button" 
+          onClick={() => setShowSituation(true)} 
+          title="Fiche personnage"
+        >
+          <span className="nav-icon">📋</span>
+          <span className="nav-label">Fiche</span>
+        </button>
+        <button className="nav-button" onClick={onReturnToMenu} title="Retour menu">
+          <span className="nav-icon">🏠</span>
+          <span className="nav-label">Menu</span>
+        </button>
+      </nav>
 
       <main className="game-main">
         {/* Narration history with scrollable view */}
@@ -164,14 +193,25 @@ export const Game: React.FC<{ onReturnToMenu?: () => void }> = ({ onReturnToMenu
             disabled={loading || isGameOver}
             powerupsAvailable={saveFile.game_state_current.meta.powerups_available}
           />
+          
+          {/* Timeline moved here on mobile to fill empty space */}
+          <div className="timeline-mobile-container">
+            <Timeline
+              turns={saveFile.timeline}
+              currentTurnIndex={saveFile.game_state_current.core.turn_index}
+              onSelectTurn={handleTimelineClick}
+            />
+          </div>
         </div>
 
-        {/* Timeline at bottom */}
-        <Timeline
-          turns={saveFile.timeline}
-          currentTurnIndex={saveFile.game_state_current.core.turn_index}
-          onSelectTurn={handleTimelineClick}
-        />
+        {/* Timeline at bottom - Desktop only */}
+        <div className="timeline-desktop-container">
+          <Timeline
+            turns={saveFile.timeline}
+            currentTurnIndex={saveFile.game_state_current.core.turn_index}
+            onSelectTurn={handleTimelineClick}
+          />
+        </div>
       </main>
 
       {showSituation && (

@@ -119,22 +119,42 @@
 
 /* Responsive */
 @media (max-width: 768px) {
+  .player-input {
+    gap: 1rem; /* Increased gap for mobile */
+  }
+
   .powerups-bar {
     gap: 0.5rem;
+    justify-content: flex-start; /* Better alignment on mobile */
   }
 
   .powerup-button {
     padding: 0.5rem 1rem;
     font-size: 0.85rem;
+    min-height: var(--touch-target-min); /* Ensure touch target size */
+  }
+
+  .input-form {
+    flex-direction: column; /* Stack input and button vertically on mobile */
+    gap: 1rem;
+    align-items: stretch; /* Full width elements */
   }
 
   .input-field {
-    padding: 0.875rem 1rem;
-    font-size: 0.95rem;
+    padding: 1rem 1.25rem;
+    font-size: 1rem;
+    border-radius: 1rem; /* Slightly less rounded for mobile */
   }
 
   .submit-button {
-    padding: 0.875rem 1.25rem;
-    font-size: 1.25rem;
+    width: 100%; /* Full width submit button on mobile */
+    height: 3rem; /* Fixed height for consistency */
+    border-radius: 1rem; /* Match input field rounding */
+    font-size: 1.1rem;
+  }
+
+  .powerup-indicator {
+    font-size: 0.8rem;
+    padding: 0.75rem;
   }
 }
