@@ -1,6 +1,6 @@
 # Guide d'utilisation des logs de debug
 
-
+Est
 ## 📋 Vue d'ensemble
 
 Le système de logs de debug capture **automatiquement** tous les échanges avec l'API (requêtes et réponses JSON) et les sauvegarde dans le **localStorage** du navigateur.
